@@ -1,0 +1,1465 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+body {
+    margin: 0px;
+    padding: 0px;
+    background-color: #FAF7F5D9;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+button:not(:disabled) {
+    cursor: pointer;
+    transition: filter 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+button:not(:disabled):hover {
+    filter: brightness(0.88);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;                       /* covers the whole viewport */
+    z-index: -1;                    /* sits behind everything like a layer*/
+    pointer-events: none;           /* never blocks clicks */
+    background:
+        radial-gradient(600px circle at 0% 0%,     rgba(248, 180, 180, 0.65), transparent 70%),  /* top-left: pink */
+        radial-gradient(550px circle at 100% 0%,   rgba(252, 220, 150, 0.60), transparent 70%),  /* top-right: yellow */
+        radial-gradient(650px circle at 0% 100%,   rgba(235, 170, 175, 0.55), transparent 70%),  /* bottom-left: rose */
+        radial-gradient(600px circle at 100% 100%, rgba(252, 225, 170, 0.50), transparent 70%);  /* bottom-right: warm cream */
+}
+
+
+
+/* Navigation bar CSS */
+
+.navbar {
+    width: 100%;
+    height: 67px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border-bottom: 1px 1px solid #000000;
+    box-shadow: 0px 4px 2px -1px gray;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+}
+
+html.embedded-page .navbar,
+html.embedded-page #Sidebar {
+    display: none !important;
+}
+
+#page-content-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #FAF7F5;
+}
+
+#page-content-frame[hidden] {
+    display: none;
+}
+
+#WebsiteName{
+    display: flex;
+}
+
+.navtext {
+   font-size: 28px;
+   font-weight: bold;
+   
+}
+
+#T1{
+    color: rgba(136, 3, 3, 0.842);
+}
+
+#T2{
+    color: rgb(211, 12, 12);
+    margin-left: -2px;
+}
+
+/* Logo */
+
+#Pagelogo{ 
+    max-width: 35px;
+    max-height: 35px;
+    margin-right: 10px;
+}
+
+/* Admin Text */
+#Admintext{
+    color: rgb(185, 3, 3);
+    font-size: 20px;
+    font-weight: bold;
+    margin-left: auto;
+    margin-right: 2px;
+    padding-left: 8px;
+    padding-right: 8px;
+    border: 3px solid rgb(59, 57, 57);
+    border-radius: 20px;
+    box-shadow: inset 1px 1px 6px 2px rgb(146, 139, 139);
+}
+
+/*Profile Name/username, it is fixed because it is an admin account*/
+
+
+/*Statistics*/
+
+.statscontainer{
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    font-family: 'Arial', Times, serif;
+    font-size: 16px;
+    font-weight: 15px;
+    margin: auto;
+    padding-top: 130px;
+    width: 100%;
+    gap: 22px;
+    
+}
+
+.Cont{
+    background-color: #FFFFFFCC;
+    padding: 3px;
+    border-radius: 30px;
+    box-shadow: 1px 2px 12px 1px rgb(223, 223, 223);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 13px;
+    width: 260px;
+    min-height: 90px;
+}
+
+.staticon{
+    width: 80px;
+    height: 80px;
+    padding: 10px;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.statnum{
+    font-size: 28px;
+    font-weight: bold;
+    color: #333333;
+    
+}
+
+.statsdes{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 5px;
+    font-size: 19px;
+}
+
+/* Show only the stats for the selected account type. */
+.statscontainer #Cont3{
+    display: none;
+    
+}
+
+body.vendor-mode .statscontainer #Cont2{
+    display: none;
+}
+
+body.vendor-mode .statscontainer #Cont3{
+    display: flex;
+
+}
+
+#Cont1{
+    display: flex;
+}
+
+#Cont1, #Cont2, #Cont3{
+    animation: statsslidein 0.5s ease-in;
+   
+}
+
+@keyframes statsslidein{
+    from{
+        opacity: 0;
+        transform: translateZ(30px);
+    }
+
+    to{
+        opacity: 1;
+        transform: translateZ(0px);
+    }
+
+
+}
+
+/*Students or Vendors*/
+
+#outsideChoice{
+    margin-top: 50px;
+    margin-left: 600px;
+    align-items: center;
+    justify-content: center;
+    display: inline-flex;
+    background-color: rgb(99, 3, 3);
+    border-radius: 50px;
+}
+
+#Pick{
+    display: flex;
+    flex-direction: row;
+    gap: 13px;
+    padding: 5px;
+    align-items: center;
+    justify-content: center;
+}
+
+#student, #vendor{
+    padding: 3px 9px;
+    margin: 0;
+    border-radius: 50px;
+    padding-left: 15px;
+    padding-right: 15px;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+#student:hover, #vendor:hover{
+    cursor: pointer;
+}
+
+#student{
+    border-radius: 50px;
+}
+
+#Choice1{
+    background-color: rgb(245, 234, 199);
+    padding: 5px;border-radius: 50px;
+}
+
+#Choice2{
+    background-color: rgb(255, 255, 255);
+    padding: 5px;
+    border-radius: 50px;
+}
+
+#grid{
+    text-align: center;
+    justify-content: center;
+    margin: auto;
+    margin-left: -1px;
+    padding-right: 2px;
+}
+
+/*button for ADDING STUDENTS*/
+
+/*Id with numbers are for edit button "2" while the without one is for add students*/
+
+#background{
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(2px);
+}
+
+
+
+#editstudentcontainer{
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(2px);
+}
+
+#background.is-open {
+    display: block;
+}
+
+#editstudentcontainer.open{
+    display: block;
+}
+
+#Buttonforstudents{
+    background-color: rgb(133, 0, 0);
+    color: rgb(255, 255, 255);
+    font-family: 'Arial', Times, serif;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 5px;
+    padding-left: 25px;
+    padding-right: 25px;
+    padding-top: 13px;
+    padding-bottom: 10px;
+    margin-left: 260px;
+    border-radius: 50px;
+    border: none;
+}
+
+#Buttonforstudents:hover{
+    background-color: rgb(41, 0, 0);
+    cursor: pointer;
+}
+
+/*Login configration for students and above this is for the button*/
+
+
+
+
+#innereditstudentcontainer,
+#innereditvendorcontainer,
+#inneraddvendorcontainer{
+    position: fixed;    /*This is how you center a div transforms act like x and y because it is fixed the object is on the top left corner that is 
+    why we use top and left syntax, it is not center yet until we use transform */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); /*transform: translate (x, y)*/
+    background-color: rgb(241, 240, 240);
+    padding: 25px;
+    font-weight: bold;
+    margin-left: -1px;
+    width: 380px;
+    align-items: center;
+    border-radius: 20px;
+}
+
+#Intrologin,
+.vendor-form-title{
+    font-size: 25px;
+    color: rgb(133, 0, 0);
+}
+
+.inputbox{
+    width: 100%;
+    height: 30px;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+    padding: 3px;
+    outline-color: rgb(255, 196, 0);
+}
+
+
+/*this is for password eye opener for the add student*/
+
+
+#outerpassword{
+    position: relative;
+    align-items: center;
+}
+
+#eyeview{
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #000000;
+}
+
+#eyeview:hover{
+    color: rgb(255, 2, 2);
+}
+
+/* For eye view toggle password for add vendors*/
+
+#vendorpasswordcontainer{
+     position: relative;
+     align-items: center;
+}
+
+#eyeviewvendor{
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #000000;
+}
+
+#editstudentpasswordcontainer,
+#editvendorpasswordcontainer{
+    position: relative;
+}
+
+#eyevieweditstudent,
+#eyevieweditvendor{
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #000000;
+}
+
+#eyevieweditstudent:hover,
+#eyevieweditvendor:hover{
+    color: rgb(255, 2, 2);
+}
+
+.text{
+    margin-top: 10px;
+    margin-bottom: 5px;
+    font-size: 20px;
+    color: black;
+}
+
+.password-label-row{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.password-requirement{
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: normal;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.password-requirement [data-password-rule]{
+    color: #555555;
+}
+
+.password-requirement [data-password-rule].is-met{
+    color: #16803c;
+}
+
+.password-requirement [data-password-rule].is-missing{
+    color: #b00020;
+}
+
+.inputbox[aria-invalid="true"]{
+    outline: 2px solid #b00020;
+    outline-offset: 1px;
+}
+
+.inputbox2{
+    width: 101.5%;
+    height: 38px;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+    padding: 4px;
+}
+
+
+#selection,
+.vendor-form-actions{
+    margin-top: 30px;
+    margin-left: 50%;
+    
+}
+
+.btnselect{
+    font-size: 20px;
+    border: none;
+    border-radius: 25px;
+    padding: 5px;
+    padding-left: 15px;
+    padding-right: 15px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-weight: bold;
+    
+}
+
+#Cancel{
+    background-color: rgb(255, 255, 255);
+    margin-right: 7px;
+}
+
+#Cancel2{
+    background-color: rgb(255, 255, 255);
+    margin-right: 7px;
+}
+
+#Canceladdvendor{
+    background-color: rgb(255, 255, 255);
+    margin-right: 7px;
+}
+
+#Save,
+#savecustomer,
+#saveeditcustomer, #Saveaddvendor{
+    background-color: rgb(133, 0, 0);
+    color: rgb(255, 255, 255);
+}
+
+
+
+
+
+/* Sidebar */
+
+#Sidebar{
+   display: flex;
+   flex-direction: column;
+   background-color: rgb(133, 0, 0);
+   height: 100vh;
+   width: 210px;
+   position: fixed;
+   top: 0;
+   left: 0;
+   z-index: 999;
+   transform: translateX(-100%);
+   transition: transform 0.3s ease;
+}
+
+#SideLogo{
+    width: 35px;
+    height: 35px;
+}
+
+
+
+.Side{
+    padding: 1px;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    flex-direction: row;
+    background-color: rgb(133, 0, 0);
+}
+
+/* Sidebar Active State */
+#Sidebar.active {
+    z-index: 999;
+    transform: translateX(0);
+}
+
+
+.openside {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.openside:hover{
+    background-color: rgb(199, 191, 191);
+}
+
+#Profilepic{
+    max-width: 40px;
+    max-height: 40px;
+    border-radius: 50%;
+}
+
+
+
+#AnotherText{
+    color: rgb(255, 255, 255);
+    font-family: 'Arial', Times, serif;
+    font-size: 19px;
+    font-weight: 600;
+    margin-right: 0;
+    margin-left: 8px;
+}
+
+
+
+/*Side options for sidebar*/
+
+.side-options {
+    padding: 5px;
+    text-align: left;
+    color: rgb(255, 255, 255);
+    font-family: 'IBM Plex Sans', Arial, serif;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    margin-top: 5px;
+    margin-bottom: 8px;
+    gap: 2px;
+}
+
+#profileinfocontainer{
+    margin-top: 17px;
+    border-radius: 10%;
+    background-color: rgb(167, 62, 62);
+    padding: 5%;
+
+}
+
+#sidebarcontents{
+    margin-left: 20px;
+    margin-right: 16px;
+}
+
+#Homepage{
+    margin-top: 10px;
+    margin-left: -5px;
+    border-radius: 13px;
+    background-color: rgb(167, 62, 62);
+    padding: 4%;
+}
+
+#removeusers{
+    margin-left: -5px;
+    border-radius: 13px;
+    background-color: rgb(167, 62, 62);
+    padding: 4%;
+}
+
+#removevendors{
+    border-radius: 13px;
+    margin-left: -5px;
+    background-color: rgb(167, 62, 62);  
+    padding: 4%;
+}
+
+#inbox{
+    border-radius: 13px;
+    margin-left: -5px;
+    background-color: rgb(167, 62, 62);
+    padding: 4%;
+}
+
+
+
+
+
+
+/* SIDEBAR CONTENTS*/
+/*  LOG OUT         */
+
+/*
+    READ.ME READ.ME READ.ME
+    ALERT ALERT ALERT ALERT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+    Everything below and above is still not finalized especially the design
+    this is a reminder to the developers
+
+
+*/
+
+#Logout{
+    text-align: center;
+    margin-top: 25px;
+}
+
+#Logoutbtn{
+    font-family: "Roboto", sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    padding: 5px;
+    padding-left: 25px;
+    padding-right: 25px;
+    border-radius: 50px;
+    background-color: rgb(209, 209, 206);
+}
+
+/*Approval Container*/
+
+#approvalcontainer{
+    --student-cols: minmax(0, 1.2fr) minmax(0, 1.7fr) minmax(0, 1.2fr) 130px 28px 64px 76px;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    margin-top: 18px;
+}
+
+#innerapprovalcontainer{
+    width: 1300px;
+    height: 750px;
+    background-color: #E8E0DDCC;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    border-radius: 25px;
+    margin-top: 3px;
+    margin-bottom: 18px;
+}
+
+
+
+/* for QUEUE sorting when the objects overflows*/
+
+#innerapprovalcontainer {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/*Table or label*/
+
+#Table{
+    font-family: 'Arial', Times, serif;
+    font-weight: bold;
+    font-size: 17px;
+    color: rgb(59, 59, 59);
+    text-align: left;
+    display: grid;
+    grid-template-columns: var(--student-cols);
+    gap: 10px;
+    margin: 0 50px;
+    padding: 40px 15px 20px 15px;
+    border-bottom: 1px solid rgb(59, 59, 59);
+}
+
+/*Customer info rows*/
+#customerinfo,
+.customerinfo{
+    font-family: 'Arial', Times, serif;
+    font-size: 17px;
+    text-align: left;
+    background-color: #FCFBFBCC;
+    margin: 20px 50px 0 50px;
+    display: grid;
+    grid-template-columns: var(--student-cols);
+    gap: 10px;
+    height: 50px;
+    padding: 0 15px;
+    border-radius: 10px;
+    align-items: center;
+    overflow-x: auto;
+}
+
+#Nameinfo, .Nameinfo,
+#Emailinfo, .Emailinfo,
+#Idinfo, .Idinfo{
+    margin-left: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#statusinfo,
+.statusinfo{
+   margin-left: 0; 
+   font-weight: 600;
+   justify-self: start;
+}
+
+#dot,
+.approved-dot{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: rgb(0, 128, 0);
+    display: inline-block;
+}
+
+#approved,
+.approved, #vendorapproved, #vendorverified{
+    color: rgb(9, 73, 1);
+    background-color: rgba(21, 236, 2, 0.4);
+    padding: 4px;
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 14px;
+    border-radius: 10px;
+    align-items: center;
+    display: flex;
+    gap:5px;
+    font-weight: 600px;
+}
+
+#pending,
+.pending, #vendorpending{
+    width: fit-content;
+    color: rgb(124, 103, 33);
+    background-color: rgba(255, 217, 47, 0.4);
+    padding: 4px;
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 14px;
+    border-radius: 10px;
+    align-items: center;
+    display: flex;
+    gap:5px;
+    font-weight: 600px;
+}
+
+#rejected,
+.rejected, #vendorrejected{
+    color: rgb(73, 1, 1);
+    background-color: rgba(236, 2, 2, 0.4);
+    padding: 4px;
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 14px;
+    border-radius: 10px;
+    align-items: center;
+    display: flex;
+    gap:5px;
+    font-weight: 600px;
+}
+
+#dotverified{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: rgb(0, 128, 0);
+    display: inline-block;
+}
+
+#vendornotverified{
+    color: rgb(73, 1, 1);
+    background-color: rgba(236, 2, 2, 0.4);
+    padding: 4px;
+    padding-right: 17px;
+    padding-left: 13px;
+    font-size: 14px;
+    border-radius: 10px;
+    align-items: center;
+    display: flex;
+    gap:5px;
+    font-weight: 600px;
+}
+
+#dotnotverified{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: rgb(128, 0, 0);
+    display: inline-block;
+}
+
+#dot2,
+.pending-dot{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: rgb(128, 94, 0);
+    display: inline-block;
+}
+
+#pendingdot{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: rgb(128, 94, 0);
+    display: inline-block;
+}
+
+#dot3,
+.rejected-dot{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: rgb(128, 0, 0);
+    display: inline-block;
+}
+
+
+
+#student-report,
+.student-report{
+   margin-left: 0;
+   
+   
+}
+
+#edit,
+.edit-student{
+    justify-self: start;
+    background-color: rgb(255, 255, 255);
+    margin-right: 7px;
+    box-shadow: 1px 1px 6px 1px rgb(158, 157, 157);
+}
+
+#edit:hover,
+.edit-student:hover{
+    background-color: rgb(223, 223, 223);
+}
+
+#delete,
+.delete-student{
+    justify-self: start;
+    background-color: rgb(133, 0, 0);
+    color: rgb(255, 255, 255);
+    box-shadow: 1px 1px 6px 1px rgb(158, 15, 15);
+}
+
+#delete:hover,
+.delete-student:hover{
+    background-color: rgb(94, 0, 0);
+}
+
+.buttoncondition{
+    padding: 5px;
+    padding-left: 9px;
+    padding-right: 9px;
+    border: none;
+    border-radius: 17px;
+    font-size: 16px;
+    font-weight: 600;
+    
+    
+}
+
+/**Vendor Container tranistion/
+
+
+/* Smooth color swap for the Students / Vendors  */
+#Choice1, #Choice2 {
+    transition: background-color 0.3s ease;
+    cursor: pointer;
+}
+
+/* When vendor mode is on, the colors swap */
+body.vendor-mode #Choice1 {
+    background-color: rgb(255, 255, 255);
+}
+
+body.vendor-mode #Choice2 {
+    background-color: rgb(245, 234, 199);
+}
+
+/* Fade-in animation for whichever container is showing */
+@keyframes fadeSlide {
+    from { opacity: 0; transform: translateX(180px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+#approvalcontainer,
+#vendorcontainer {
+    animation: fadeSlide 0.35s ease;
+}
+
+/* Vendor container is hidden until vendor mode is on */
+#vendorcontainer {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-top: 18px;
+}
+
+body.vendor-mode #vendorcontainer {
+    display: flex;
+}
+
+body.vendor-mode #approvalcontainer {
+    display: none;
+}
+
+/* Vendor table styling */
+#innervendorcontainer {
+    width: 1300px;
+    height: 750px;
+    background-color: #E8E0DDCC;
+    border-radius: 25px;
+    margin-bottom: 18px;
+    overflow-y: auto;
+    padding: 0 50px;
+    box-sizing: border-box;
+    gap: 32px
+}
+
+
+
+/* HEY DEV GIAN CHECK THIS ONE */
+.vendor-head,
+.vendor-row {
+    --vendor-cols: minmax(0, 1.2fr) minmax(0, 1.7fr) minmax(0, 1.2fr) 105px 125px 28px 100px 56px 64px;
+    display: grid;
+    grid-template-columns: var(--vendor-cols);
+    align-items: center;
+    text-align: left;
+    gap: 10px;
+}
+
+/* Header: STATUS covers both the account status and verification columns */
+.vendor-head #stallstatus {
+    grid-column: span 2;
+}
+
+/* Keep the pills and buttons from stretching */
+.vendor-row .vendor-account-status,
+.vendor-row .vendor-verification-status,
+.vendor-row button {
+    justify-self: start;
+}
+
+/* Long names/emails get cut off instead of pushing columns around */
+.vendor-owner,
+.vendor-email,
+.vendor-stall {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+
+
+
+.vendor-head {
+    padding: 40px 0 20px;
+    font-weight: bold;
+    font-size: 15px;
+    color: rgb(59, 59, 59);
+    border-bottom: 1px solid rgb(59, 59, 59);
+}
+
+.vendor-row {
+    margin-top: 20px;
+    padding: 5px 15px;
+    height: 50px;
+    background-color: #FCFBFBCC;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+#stallemail1{
+    margin-left: 10%;
+    margin-right: 17%;
+}
+
+#stallemail2,
+.vendor-email{
+    margin-left: 7%;
+    margin-right: 6.5%;
+}
+
+#stallname1{
+     margin-right: 9%;
+}
+
+#stallname2,
+.vendor-stall{
+    margin-right: 11%;
+}
+
+.stallstatus{
+    margin-right: 0%;
+    font-weight: 600;
+}
+
+#vendorcontainer #vendor-report,
+.vendor-row .vendor-report{
+    margin-left: 8%;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+#documents,
+.vendor-documents{
+    background-color: rgb(255, 255, 255);
+    margin-right: 7px;
+    box-shadow: 1px 1px 6px 1px rgb(158, 157, 157);
+}
+
+
+#edit2,
+.edit-vendor{
+    background-color: rgb(255, 255, 255);
+    margin-right: 7px;
+    box-shadow: 1px 1px 6px 1px rgb(158, 157, 157);
+}
+
+#documents:hover,
+.vendor-documents:hover,
+#edit2:hover,
+.edit-vendor:hover{
+    background-color: rgb(223, 223, 223);
+}
+
+#delete2,
+.vendor-delete{
+    background-color: rgb(133, 0, 0);
+    color: rgb(255, 255, 255);
+    box-shadow: 1px 1px 6px 1px rgb(158, 15, 15);
+}
+
+/*Edit button for vendor part*/
+
+#editvendorcontainer,
+#addvendorcontainer{
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(2px);
+}
+
+#editvendorcontainer.on,
+#addvendorcontainer.on{
+    display: block;
+}
+
+#Cancel3{
+    background-color: rgb(255, 255, 255);
+    margin-right: 7px;
+}
+/*Add Vendor - Also check line 410*/
+
+#eyeviewvendor:hover{
+    color: rgb(255, 2, 2);
+}   
+
+
+
+
+/*claude animation*/
+/* Remove the default link look (blue + underline) */
+#sidebarcontents a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+#sidebarcontents a .side-options {
+    position: relative;
+    overflow: hidden;              /* keeps the ripple inside the pill */
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Accent bar on the left, hidden until hover */
+#sidebarcontents a .side-options::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 4px;
+    border-radius: 4px;
+    background-color: rgb(245, 234, 199);
+    transform: scaleY(0);
+    transition: transform 0.2s ease;
+}
+
+/* Hover */
+#sidebarcontents a:hover .side-options {
+    background-color: rgb(190, 85, 85);
+    transform: translateX(4px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+#sidebarcontents a:hover .side-options::before {
+    transform: scaleY(1);
+}
+
+#sidebarcontents a:hover i {
+    animation: iconwiggle 0.5s ease;
+}
+
+/* Click (press in) */
+#sidebarcontents a:active .side-options {
+    transform: translateX(4px) scale(0.96);
+}
+
+/* Current page */
+#sidebarcontents a.active .side-options {
+    background-color: rgb(245, 234, 199);
+    color: rgb(133, 0, 0);
+}
+#sidebarcontents a.active i {
+    color: rgb(133, 0, 0) !important;   /* overrides your inline white color */
+}
+
+/* Ripple the icon that makes it like a blast of wave */
+.ripple {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    transform: scale(0);
+    animation: ripple 0.6s ease-out;
+    pointer-events: none;
+}
+
+@keyframes ripple {
+    to { transform: scale(12); opacity: 0; }
+}
+
+/*icon makes it shake onced hovered*/
+@keyframes iconwiggle {
+    0%   { transform: rotate(0deg); }
+    25%  { transform: rotate(-15deg); }
+    50%  { transform: rotate(12deg); }
+    75%  { transform: rotate(-8deg); }
+    100% { transform: rotate(0deg); }
+}
+
+
+/*the paper plane you see on the admin panel*/
+
+#block{
+    display: none;
+}
+
+#innerblock{
+    background-color: white;
+    padding: 27px;
+    width: 500px;
+    display: inline-block;
+    border-radius: 20px;
+}
+
+#Form{
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    padding-bottom: 12px;
+    justify-content: center;
+    gap: 10px;
+}
+
+#reporttext{
+    color: rgb(165, 0, 0);
+    font-size: 33px;
+    margin: 0 10px;
+}
+
+#topic{
+    margin: 0 10px;
+    font-size: 21px;
+    padding: 8px;
+    border-radius: 7px;
+    outline-color: red;
+}
+
+.report-actions{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 0 10px;
+    margin-right: 20px;
+    gap: 20px;
+    
+}
+
+#chatbox{
+    height: 25vh;
+    margin: 0 10px;
+    font-size: 17px;
+    font-family: inherit;
+    border-radius: 10px;
+    padding: 5px;
+    outline-color: red;
+}
+
+#send, #scrap{
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 11vh;
+    font-size: 21px;
+    border: none;
+    border-radius: 20px;
+    background-color: rgb(165, 1, 1);
+    padding: 7px;
+    color: white;
+    margin-top: 10px;
+    font-weight: 600;
+    
+}
+
+#send:hover, #scrap:hover{
+    background-color: rgb(128, 0, 0);
+}
+
+
+#vendor-report,
+.vendor-report{
+    color: rgb(0, 0, 0);
+}
+
+#vendor-report:hover,
+.vendor-report:hover{
+    color: red;
+    cursor: pointer;
+}
+
+#block.pop{
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+#block.remove{
+    display: none;
+}
+
+
+
+
+
+
+
+
+
+
+/*clickable document part for vendors*/
+
+.vendor-documents-modal{
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    padding: 16px;
+    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.vendor-documents-modal.is-open{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vendor-documents-dialog{
+    background-color: rgb(255, 255, 255);
+    width: min(560px, calc(100vw - 32px));
+    height: min(70vh, 680px);
+    max-height: calc(100vh - 32px);
+    border-radius: 20px;
+    box-sizing: border-box;
+    padding: 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.vendor-documents-title{
+    color: rgb(151, 0, 0);
+    margin: 0 0 10px;
+    font-weight: 600;
+    font-size: 40px;
+}
+
+.vendor-documents-vendor{
+    color: rgb(61, 61, 61);
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.vendor-documents-list{
+    background-color: rgb(253, 251, 231);
+    padding: 20px;
+    box-sizing: border-box;
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    margin-top: 10px;
+    border-radius: 20px;
+    border: 2px solid rgb(134, 0, 0);
+    overflow-y: auto;
+}
+
+.document-modal-close{
+    color: rgb(196, 0, 0);
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.document-modal-close:hover{
+    color: rgb(153, 0, 0);
+}
+
+#core{
+    background-color: rgb(248, 247, 247);
+    box-sizing: border-box;
+    padding: 1px 12px;
+    width: auto;
+    height: 70px;
+    border-radius: 20px;
+    border: 1px solid rgb(145, 145, 145);
+    display: flex;
+    align-items: center;
+    background: linear-gradient(to right, rgb(255, 235, 235), rgb(255, 255, 255));
+    
+}
+
+#core:hover{
+    border: 3px solid rgb(197, 1, 1);
+}
+
+#docname{
+    padding-left: 12px ;
+    margin: 0;
+    font-size: 19px;
+}
+
+.vendor-documents-dialog .fa-download{
+    background-color: rgb(126, 0, 0);
+    padding: 9px;
+    border-radius: 4px;
+    margin-left: auto;
+    transition: transform 0.2s ease;
+}
+
+.vendor-documents-dialog .fa-file{
+    color: red;
+    font-size: 28px;
+}
+
+.fa-download:hover{
+    transform: translateY(-3px);
+}
+
+
+
+#Logout{
+    margin-top: auto;
+    padding-bottom: 120px;
+}
+
+#Logoutbtn{
+    
+    font-size: 20px;
+    color: rgb(255, 255, 255);
+    background: linear-gradient(to right, rgb(201, 0, 0), rgb(255, 74, 74));
+    border: none;
+    border-radius: 3px;
+    transition: background-color 0.3s ease, transform 0.2s ease;;
+    
+}
+
+#Logoutbtn:hover{
+    background: linear-gradient(to left, red, rgb(255, 93, 93));
+    box-shadow: 0px 0px 13px 0px white;
+    transform: scale(1.05);
+}
+
+/*Footer the closing remarks*/
+
+footer{
+    background-color: rgb(0, 0, 0);
+    height: 150px;
+    bottom: 0;
+    top: 0;
+    margin-top: 30px;  
+}

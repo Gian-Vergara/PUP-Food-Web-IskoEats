@@ -1,0 +1,78 @@
+
+    I havent CHecked yet
+
+    if the mysql database can be updated by the admin ui so that when the user login that new credentials will be inputed
+    and the older credentials will be overlap or deleted so that we can use the newest one but still does not affect the database and the user
+
+
+    Confirmed working
+
+    - The backend is connected successfuly to the My SQL using the spring boot app of Java
+    - when we delete the user they cannot login anymore
+
+
+
+    New Bugs
+
+    - When we add a food in vendor area it does not save when we log out
+    - Also adding food in vendor area it does not get displayed to the CustomerUI
+    - when we order food it also does not get saved
+    - report drop-down feature to the burger icon for both vendor ui and customer ui
+    - some button spacing 
+    - mobile compatibility of admin panel
+    - When we log in to the vendor and customer ui, both are already verified which should not be, it should only changed once they are verified by the admin
+    - the message or the paper plane icon from adding the is having the same design and purpose to the adding vendor
+    - No options yet on where we should put the stall of the vendor on the Map or where we assign them(it could be assigning them in admin panel or in the decision of the vendor ui)
+    - ALERT! when we log in to the customer ui and the vendor ui one of the tabs diverts into vendor ui which is really weird
+    (I think this is when we press something to the vendor ui the customer ui also functions)
+   
+    - no submittion of verification yet
+    - logout button bug on admin panel part unless we refresh
+
+    - Eye button for the login page is not closing or opening 
+    - Landing Page is still not created
+    - When you press the arrow back button to the top left corner of the webpage it goes back to the previous history of login page of the website which should not happening
+    (it should disregard the previous history like if the past login is admin then log out it  should not be backing using that arrow
+    additionally is after we login that arrow should not also backing, and going back to the login page just like facebook)
+    
+    i inspected it it looks like it overlaps the other ui and change the ui from customer to admin and both overlaps
+    
+    - The click here is not currently working even though it works earlier and i tried to refresh it
+
+    - THe map when we click it so that we can observe the lagoon using admin panel
+
+    More Bugs to Come
+
+
+    This is the final part
+    - The domain of the website
+
+
+    database should be online
+
+
+    i KNOW now that is why the saved food was not saved when the website is reload, it must be connected to the database of sql
+
+
+    Additional findings from the whole-site scan
+
+    - Vendor food management is still client-side only: the Vendor UI adds/edits/deletes items in its in-memory array, and VENDOR_API is empty. New items are also assigned the hard-coded stall ID 13. There are no backend product endpoints, so items do not persist or reliably belong to the signed-in vendor.
+      Source: ../VendorUIFinal/script.js, ../CustomerUIFinal/script.js
+
+    - The vendor dashboard inserts a hard-coded sample order for "Juan Dela Cruz" every time it loads. Customer orders are stored only in localStorage, and vendor order status changes are not sent to an API. Real customer orders and vendor updates therefore are not shared.
+      Source: ../VendorUIFinal/script.js, ../CustomerUIFinal/script.js
+
+    - Customer carts and order history use shared localStorage keys ("iskoCart" and "iskoOrders2") rather than account-specific storage. On a shared browser, a different customer account could see the previous user's cart or order history.
+      Source: ../CustomerUIFinal/script.js
+
+    - Vendor verification defaults to "verified" in the admin add-vendor form and is reset to "verified" after saving. The vendor page also displays a hard-coded "You have been Verified" message instead of the account's saved verification state.
+      Source: Admin.html, Admin.js, ../VendorUIFinal/index.html
+
+    - The vendor empty-orders state references assets/icon_food.png, but that image is not present in VendorUIFinal/assets, so the image will be broken when the empty state is shown.
+      Source: ../VendorUIFinal/script.js
+
+    - The backend currently has authentication/account APIs and a vendor stall-name update API only. There are no database APIs yet for foods, orders, uploaded payment proofs, reports, verification submissions, or stall/map assignments, so those features cannot persist or sync across roles.
+      Source: ../iskoeats-backend/src/main/java/com/iskoeats/backend/account/
+
+
+

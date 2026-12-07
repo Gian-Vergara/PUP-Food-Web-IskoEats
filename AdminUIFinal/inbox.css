@@ -1,0 +1,75 @@
+@import url("removeusers.css");
+
+.inbox-page {
+    width: min(1100px, calc(100% - 48px));
+    margin: 112px auto 48px;
+    color: #3b2020;
+}
+
+.inbox-header {
+    margin-bottom: 24px;
+}
+
+.inbox-header h1 {
+    margin: 0 0 8px;
+    color: rgb(133, 0, 0);
+    font-size: 32px;
+}
+
+.inbox-header p {
+    margin: 0;
+    color: #665454;
+    font-size: 16px;
+}
+
+.inbox-empty {
+    display: flex;
+    min-height: 360px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 40px 24px;
+    border: 1px solid rgba(133, 0, 0, 0.1);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 12px 35px rgba(87, 30, 30, 0.08);
+    text-align: center;
+}
+
+.inbox-empty-icon {
+    display: grid;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: #f7e8e4;
+    color: rgb(133, 0, 0);
+    font-size: 32px;
+}
+
+.inbox-empty h2 {
+    margin: 0 0 8px;
+    color: #4b2424;
+    font-size: 22px;
+}
+
+.inbox-empty p {
+    max-width: 420px;
+    margin: 0;
+    color: #766565;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .inbox-page {
+        width: calc(100% - 32px);
+        margin-top: 96px;
+    }
+
+    .inbox-empty {
+        min-height: 300px;
+        padding: 32px 20px;
+    }
+}

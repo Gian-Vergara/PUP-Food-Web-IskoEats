@@ -1,0 +1,733 @@
+body {
+    margin: 0px;
+    padding: 0px;
+    background-color: #FAF7F5D9;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+button:not(:disabled) {
+    cursor: pointer;
+    transition: filter 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+button:not(:disabled):hover {
+    filter: brightness(0.88);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;                       /* covers the whole viewport */
+    z-index: -1;                    /* sits behind everything like a layer*/
+    pointer-events: none;           /* never blocks clicks */
+    background:
+        radial-gradient(600px circle at 0% 0%,     rgba(248, 180, 180, 0.65), transparent 70%),  /* top-left: pink */
+        radial-gradient(550px circle at 100% 0%,   rgba(252, 220, 150, 0.60), transparent 70%),  /* top-right: yellow */
+        radial-gradient(650px circle at 0% 100%,   rgba(235, 170, 175, 0.55), transparent 70%),  /* bottom-left: rose */
+        radial-gradient(600px circle at 100% 100%, rgba(252, 225, 170, 0.50), transparent 70%);  /* bottom-right: warm cream */
+}
+
+
+
+/* Navigation bar CSS */
+
+.navbar {
+    width: 100%;
+    height: 67px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    margin-bottom: 120px;
+    border-bottom: 1px 1px solid #000000;
+    box-shadow: 0px 4px 2px -1px gray;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+}
+
+html.embedded-page .navbar,
+html.embedded-page #Sidebar {
+    display: none !important;
+}
+
+#page-content-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #FAF7F5;
+}
+
+#page-content-frame[hidden] {
+    display: none;
+}
+
+.openside {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+   
+}
+
+.openside:hover {
+    background-color: rgb(199, 191, 191);
+}
+
+#WebsiteName{
+    display: flex;
+}
+
+.navtext {
+   font-size: 28px;
+   font-weight: bold;
+   
+}
+
+#T1{
+    color: rgba(136, 3, 3, 0.842);
+}
+
+#T2{
+    color: rgb(211, 12, 12);
+    margin-left: -2px;
+}
+
+/* Logo */
+
+#Pagelogo{ 
+    max-width: 35px;
+    max-height: 35px;
+    margin-right: 10px;
+}
+
+/* Admin Text */
+#Admintext{
+    color: rgb(185, 3, 3);
+    font-size: 20px;
+    font-weight: bold;
+    margin-left: auto;
+    margin-right: 2px;
+    padding-left: 8px;
+    padding-right: 8px;
+    border: 3px solid rgb(59, 57, 57);
+    border-radius: 20px;
+    box-shadow: inset 1px 1px 6px 2px rgb(146, 139, 139);
+}
+
+/* Sidebar */
+#Sidebar{
+    display: flex;
+    flex-direction: column;
+    background-color: rgb(133, 0, 0);
+    height: 100vh;
+    width: 210px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 20;
+}
+
+.Side{
+    padding: 1px;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    flex-direction: row;
+    background-color: rgb(133, 0, 0);
+}
+
+#Sidebar.active{
+    transform: translateX(0);
+    z-index: 20;
+}
+
+#Profilepic{
+    max-width: 40px;
+    max-height: 40px;
+    border-radius: 50%;
+}
+
+#AnotherText{
+    color: rgb(255, 255, 255);
+    font-family: 'Arial', Times, serif;
+    font-size: 19px;
+    font-weight: 600;
+    margin-right: 0;
+    margin-left: 8px;
+}
+
+.side-options{
+    padding: 5px;
+    text-align: left;
+    color: rgb(255, 255, 255);
+    font-family: 'IBM Plex Sans', Arial, serif;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    margin-top: 5px;
+    margin-bottom: 8px;
+    gap: 2px;
+}
+
+#profileinfocontainer{
+    margin-top: 17px;
+    border-radius: 10%;
+    background-color: rgb(167, 62, 62);
+    padding: 5%;
+}
+
+#sidebarcontents{
+    margin-left: 20px;
+    margin-right: 16px;
+}
+
+#sidebarcontents a{
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+#sidebarcontents a.active .side-options{
+    background-color: rgb(245, 234, 199);
+    color: rgb(133, 0, 0);
+}
+
+#sidebarcontents a.active i{
+    color: rgb(133, 0, 0) !important;
+}
+
+#Homepage{
+    margin-top: 10px;
+    margin-left: -5px;
+    border-radius: 13px;
+    background-color: rgb(167, 62, 62);
+    padding: 4%;
+}
+
+#removeusers{
+    margin-left: -5px;
+    border-radius: 13px;
+    background-color: rgb(167, 62, 62);
+    padding: 4%;
+}
+
+#removevendors{
+    border-radius: 13px;
+    margin-left: -5px;
+    background-color: rgb(167, 62, 62);
+    padding: 4%;
+}
+
+#inbox{
+    border-radius: 13px;
+    margin-left: -5px;
+    background-color: rgb(167, 62, 62);
+    padding: 4%;
+}
+
+#Logout{
+    text-align: center;
+    margin-top: auto;
+    padding-bottom: 120px;
+}
+
+#Logoutbtn{
+    font-family: "Roboto", sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 5px 25px;
+    color: rgb(255, 255, 255);
+    background: linear-gradient(to right, rgb(201, 0, 0), rgb(255, 74, 74));
+    border: none;
+    border-radius: 3px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+#Logoutbtn:hover{
+    background: linear-gradient(to left, red, rgb(255, 93, 93));
+    box-shadow: 0px 0px 13px 0px white;
+    transform: scale(1.05);
+}
+
+/* next is the SIDEBAR*/
+
+
+/*This is sidebar animation*/
+
+#sidebarcontents a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+#sidebarcontents a .side-options {
+    position: relative;
+    overflow: hidden;              /* keeps the ripple inside the pill */
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Accent bar on the left, hidden until hover */
+#sidebarcontents a .side-options::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 4px;
+    border-radius: 4px;
+    background-color: rgb(245, 234, 199);
+    transform: scaleY(0);
+    transition: transform 0.2s ease;
+}
+
+/* Hover */
+#sidebarcontents a:hover .side-options {
+    background-color: rgb(190, 85, 85);
+    transform: translateX(4px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+#sidebarcontents a:hover .side-options::before {
+    transform: scaleY(1);
+}
+
+#sidebarcontents a:hover i {
+    animation: iconwiggle 0.5s ease;
+}
+
+/* Click (press in) */
+#sidebarcontents a:active .side-options {
+    transform: translateX(4px) scale(0.96);
+}
+
+/* Current page */
+#sidebarcontents a.active .side-options {
+    background-color: rgb(245, 234, 199);
+    color: rgb(133, 0, 0);
+}
+#sidebarcontents a.active i {
+    color: rgb(133, 0, 0) !important;   /* overrides your inline white color */
+}
+
+/* Ripple the icon that makes it like a blast of wave */
+.ripple {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    transform: scale(0);
+    animation: ripple 0.6s ease-out;
+    pointer-events: none;
+}
+
+@keyframes ripple {
+    to { transform: scale(12); opacity: 0; }
+}
+
+/*icon makes it shake onced hovered*/
+@keyframes iconwiggle {
+    0%   { transform: rotate(0deg); }
+    25%  { transform: rotate(-15deg); }
+    50%  { transform: rotate(12deg); }
+    75%  { transform: rotate(-8deg); }
+    100% { transform: rotate(0deg); }
+}
+
+
+/* Search Users, Customers*/
+
+
+#container{
+    background-color: #E8E0DDCC;
+    margin: 10%;
+    height: 900px;
+    display: flex;
+    border-radius: 30px;
+}
+
+body.customer-list-page #container{
+    margin-top: -10px;
+}
+
+#container > div{
+    width: 100%;
+    padding: 40px 80px;
+    box-sizing: border-box;
+}
+
+#searchcontainer{
+    display: flex;
+    position: relative;
+    padding: 7px;
+    align-items: center;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 24px;
+    box-sizing: border-box;
+}
+
+#searchicon{
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    transform: translateY(-50%);
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(0, 0, 0);
+    cursor: pointer;
+}
+
+#searchicon:hover{
+    border-radius: 50%;
+    background-color: rgba(133, 0, 0, 0.1);
+    color: rgb(133, 0, 0);
+}
+
+#searchbar{
+    font-size: 17px;
+    flex: 1;
+    min-width: 0;
+    padding: 12px 12px 12px 42px;
+    border-radius: 12px;
+    border: none;
+    box-sizing: border-box;
+}
+
+#searchbar:focus{
+    outline-color: rgb(185, 3, 3);
+}
+
+/*This part are the objects inside the container that we search for*/
+
+#customergrid{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    max-height: 65vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-content: start;
+    padding: 2px 8px 8px 2px;
+}
+
+.empty-customer-list{
+    grid-column: 1 / -1;
+    color: rgb(94, 0, 0);
+    text-align: center;
+}
+
+.customer-card{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    min-height: 200px;
+    padding: 16px;
+    box-sizing: border-box;
+    border-radius: 25px;
+    background: linear-gradient(to right, rgb(255, 235, 235), rgb(255, 255, 255));
+}
+
+.customer-card[hidden]{
+    display: none;
+}
+
+.customer-name{
+    color: rgb(139, 0, 0);
+    font-size: 37px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.customer-email,
+.customer-id{
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.modifycustomer{
+    margin-top: auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.edit-customer{
+    background-color: rgb(255, 255, 255);
+    box-shadow: 0px 1px 1px 1px  rgb(158, 157, 157);
+}
+
+.edit-customer:hover{
+    background-color: rgb(223, 223, 223);
+}
+
+.buttoncondition{
+    padding: 5px;
+    padding-left: 9px;
+    padding-right: 9px;
+    border: none;
+    border-radius: 17px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+.trash-customer{
+    background-color: red;
+    color: rgb(255, 255, 255);
+    border-radius: 5px;
+    padding: 8px;
+    border: none;
+    cursor: pointer;
+}
+
+.trash-customer:hover{
+    background-color: rgb(139, 0, 0);
+}
+
+/*This is where the trash function comes in*/
+
+
+#refractor{
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+#refractor.active {
+    display: flex;
+}
+
+#refract {
+    background-color: white;
+    padding: 25px;
+    border-radius: 15px;
+    width: 300px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+#refract h3{
+    font-size: 25px;
+}
+
+#canceldelete {
+    background-color: #e5e5e5;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+#canceldelete:hover{
+    background-color: #cacaca;
+}
+
+#confirmdelete {
+    background-color: #c90000;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+#confirmdelete:hover{
+    background-color: #a10000;
+}
+
+#editstudentcontainer{
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 101;
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(2px);
+}
+
+#editstudentcontainer.open{
+    display: block;
+}
+
+#innereditstudentcontainer{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 380px;
+    padding: 25px;
+    border-radius: 20px;
+    background-color: rgb(241, 240, 240);
+    font-weight: bold;
+    margin-left: -1px;
+    align-items: center;
+}
+
+#Intrologin{
+    color: rgb(133, 0, 0);
+    font-size: 25px;
+}
+
+.text{
+    margin-top: 10px;
+    margin-bottom: 5px;
+    font-size: 20px;
+    color: black;
+}
+
+.inputbox{
+    width: 100%;
+    height: 30px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    padding: 3px;
+}
+
+.password-label-row{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.password-requirement{
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: normal;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.password-requirement [data-password-rule]{
+    color: #555555;
+}
+
+.password-requirement [data-password-rule].is-met{
+    color: #16803c;
+}
+
+.password-requirement [data-password-rule].is-missing{
+    color: #b00020;
+}
+
+.inputbox[aria-invalid="true"]{
+    outline: 2px solid #b00020;
+    outline-offset: 1px;
+}
+
+#outerpassword{
+    position: relative;
+    align-items: center;
+}
+
+#eyeview{
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #000000;
+    cursor: pointer;
+}
+
+#eyeview:hover{
+    color: rgb(255, 2, 2);
+}
+
+.inputbox2{
+    width: 101.5%;
+    height: 38px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    padding: 4px;
+}
+
+#selection{
+    margin-top: 30px;
+    margin-left: 50%;
+}
+
+.btnselect{
+    font-size: 20px;
+    border: none;
+    border-radius: 25px;
+    padding: 5px;
+    padding-left: 15px;
+    padding-right: 15px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#Cancel2{
+    background-color: rgb(255, 255, 255);
+    margin-right: 7px;
+}
+
+#saveeditcustomer{
+    background-color: rgb(133, 0, 0);
+    color: rgb(255, 255, 255);
+}
+
+@media (max-width: 700px){
+    #customergrid{
+        grid-template-columns: 1fr;
+    }
+
+    #innereditstudentcontainer{
+        width: min(380px, calc(100vw - 82px));
+    }
+}
+
+h1{
+    font-size: 50px;
+    margin-left: 20vh;
+    margin-top: 13vh;
+    color: rgb(94, 0, 0);
+}
+
+/* Search feedback */
+.search-status{
+    min-height: 1.2em;
+    color: rgb(94, 0, 0);
+    text-align: center;
+}
+
+#searchicon:focus-visible{
+    outline: 2px solid rgb(133, 0, 0);
+    outline-offset: 2px;
+    text-align: center;
+}
