@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a3263d">
+<title>IskoEats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top">
+<header class="header">
+  <button id="burgerBtn" class="burger" aria-label="Menu">
+    <img id="burgerIcon" src="assets/icon_burger.png" alt="">
+    <span id="burgerX" class="x hidden">X</span>
+  </button>
+  <img class="logo" src="assets/icon_logo.png" alt="IskoEats">
+  <div class="welcome"><b>Welcome!</b><br><span id="vendorName">John Doe Silvas</span></div>
+  <nav id="burgerMenu" class="burger-menu hidden">
+    <a id="menuHelp" class="menu-link" href="https://mail.google.com/mail/u/0/?fs=1&to=IskoEatsPH@gmail.com&tf=cm" target="_blank" rel="noopener">Help and Support</a>
+    <button id="menuReport" type="button">Send a Report</button>
+    <button id="menuLogout">Log out</button>
+  </nav>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-page="map">Dashboard</button>
+  <button class="tab" data-page="menu">List</button>
+  <button class="tab" data-page="cart">Orders</button>
+</nav>
+</div>
+
+<main class="app">
+
+  <!-- ===== PAGE: INFO ===== -->
+  <section id="page-map" class="page">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="stallNameText">Burger Queen</h2>
+        <p class="card-sub" id="stallDescText">True Taste of Burger</p>
+      </div>
+      <div class="band">STALL INFO</div>
+      <div class="card-body">
+        <p>Stall No.: <span id="stallNumText">13</span></p>
+        <p>GCash Number: <span id="stallGcashText">Not set</span></p>
+        <p>Opening hours: <span id="stallHoursText">7:00 AM - 7:00 PM</span></p>
+        <p>Verification Status: <span id="stallVerifText">Verified</span></p>
+      </div>
+      <div class="card-actions"><button id="editStallBtn" class="pill">Edit</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Sales Summary</h2>
+        <p class="card-sub">Your sales at a glance</p>
+      </div>
+      <div class="band">MANAGEMENT</div>
+      <div class="card-body">
+        <p>Total Sales: <span id="totalSales">₱0</span></p>
+        <p>Total Pending: <span id="totalPending">0</span></p>
+        <p>Total Orders: <span id="totalOrders">0</span></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Verification Process</h2>
+        <p class="card-sub">Get your stall verified</p>
+      </div>
+      <div class="band">REQUIRED DOCUMENTS</div>
+      <div class="card-body">
+        <ul class="doc-list" id="docList">
+          <li>Valid government ID of Owner</li>
+          <li>PUP stall permit / contract</li>
+          <li>Sanitary / health permit</li>
+        </ul>
+      </div>
+      <div class="card-actions"><button id="editDocsBtn" class="pill">Edit</button></div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE: LIST ===== -->
+  <section id="page-menu" class="page hidden">
+    <div class="list-panel">
+      <div class="band band-flush">FOOD LIST</div>
+      <div class="add-row"><button id="historyBtn" class="round-btn" aria-label="Change history"><img src="assets/icon_history.png" alt=""></button><button id="addFoodBtn" class="round-btn plus" aria-label="Add food">+</button></div>
+      <div id="foodList" class="food-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE: ORDERS ===== -->
+  <section id="page-cart" class="page hidden">
+    <div class="order-filter-wrap">
+      <button id="orderFilterBtn" class="order-filter" type="button"><span id="orderFilterLabel">All Orders</span><span class="chev"></span></button>
+      <div id="orderFilterMenu" class="filter-menu hidden">
+        <button type="button" class="opt selected" data-v="All">All Orders</button>
+        <button type="button" class="opt" data-v="Active">Active</button>
+        <button type="button" class="opt" data-v="Past">Past</button>
+      </div>
+    </div>
+    <div id="incomingOrders"></div>
+  </section>
+
+</main>
+
+<!-- ===== END OF FOOTER ===== -->
+
+<!-- ===== MODALS ===== -->
+<div id="reportModal" class="modal hidden">
+  <div class="PopCont report-pop">
+    <div class="report-head"><h2>Send Report</h2><button type="button" id="reportClose" aria-label="Close">&times;</button></div>
+    <p class="report-intro">Found a problem or want to tell the admin something? Write it below and we will send it to the IskoEats admin.</p>
+    <div class="report-body">
+      <label for="reportType">Type</label>
+      <select id="reportType">
+        <option>Problem with an order</option>
+        <option>Problem with a stall</option>
+        <option>App bug</option>
+        <option>Other</option>
+      </select>
+      <label for="reportMsg">Message</label>
+      <textarea id="reportMsg" maxlength="4000" placeholder="Describe what happened..."></textarea>
+      <small class="hint" id="reportCount">0/4000</small>
+      <div class="report-actions"><button type="button" id="reportSend">Send</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="stallModal" class="modal hidden">
+  <div class="PopCont">
+    <h2>Edit Stall Information</h2>
+    <label>Stall Name <span class="req">(required)</span></label>
+    <input type="text" id="stallNameInput" value="Burger Queen" maxlength="30">
+    <small class="hint" id="stallNameCount"></small>
+    <label>Stall Number <span class="req">(required)</span></label>
+    <input type="text" inputmode="numeric" id="stallNumInput" maxlength="2" autocomplete="off">
+    <small class="hint">1 to 31</small>
+    <label>Description</label>
+    <textarea id="stallDescInput" maxlength="39">True Taste of Burger</textarea>
+    <small class="hint" id="stallDescCount"></small>
+    <label>GCash Number <span class="req">(required)</span></label>
+    <input type="tel" inputmode="numeric" id="stallGcashInput" maxlength="11" placeholder="09XXXXXXXXX" autocomplete="off">
+    <small class="hint" id="stallGcashHint">11 digits, starting with 09</small>
+    <label>Opening Hours <span class="req">(required)</span></label>
+    <div class="hours-row">
+      <select id="hoursOpen" aria-label="Opens at"></select>
+      <span>to</span>
+      <select id="hoursClose" aria-label="Closes at"></select>
+    </div>
+    <div class="popup-buttons">
+      <button id="saveStallBtn" class="pill green">Save</button>
+      <button id="closeStallBtn" class="pill outline">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="docsModal" class="modal hidden">
+  <div class="PopCont docs-pop">
+    <h2 class="docs-title">Submission of Documents</h2>
+    <div class="docs-grid" id="docsGrid"></div>
+    <div class="popup-buttons">
+      <button id="saveDocsBtn" class="pill green">Save</button>
+      <button id="closeDocsBtn" class="pill outline">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="foodModal" class="modal hidden">
+  <div class="PopCont">
+    <h2 id="foodModalTitle">Add Food</h2>
+    <input type="hidden" id="foodId">
+    <label>Food Name <span class="req">(required)</span></label>
+    <input type="text" id="foodName" maxlength="25">
+    <small class="hint" id="foodNameCount"></small>
+    <label>Description <span class="req">(required)</span></label>
+    <div class="ta-wrap">
+      <textarea id="foodDesc" maxlength="46"></textarea>
+      <span class="counter" id="descCount">46 characters</span>
+    </div>
+    <label>Price <span class="req">(required)</span></label>
+    <input type="number" id="foodPrice" min="0">
+    <label>Stock <span class="req">(required)</span></label>
+    <input type="number" id="foodStock" min="0">
+    <label>Food Thumbnail <span class="req">(required)</span></label>
+    <label class="dropzone" id="dropzone" for="foodImage">
+      <img id="thumbPreview" class="thumb-preview hidden" alt="">
+      <div id="dropHint">
+        <img src="assets/icon_upload_clean.png" class="up-icon" alt="">
+        <small>Upload Food Thumbnail<br>Click to upload or drag and drop<br>JPG, JPEG, PNG, WEBP (MAX. 2.5 MB)</small>
+      </div>
+    </label>
+    <input type="file" id="foodImage" accept=".jpg,.jpeg,.png,.webp" class="hidden">
+    <label>Possible Allergens <span class="req">(required)</span></label>
+    <div class="allergen-box" id="allergenBox"></div>
+    <p class="field-err hidden" id="allergenErr">Select at least one allergen, or tick "None".</p>
+    <label>Other Restrictions <span class="opt">(optional)</span></label>
+    <div class="allergen-box other-box">
+      <label class="allergen"><input type="checkbox" id="foodHalal">Halal</label>
+      <label class="allergen"><input type="checkbox" id="foodVegan">Vegan-friendly</label>
+    </div>
+    <p class="field-err hidden" id="foodErr">Please fill in all required fields.</p>
+    <div class="popup-buttons">
+      <button id="deleteFoodBtn" class="pill delete hidden" type="button">Delete</button>
+      <button id="saveFoodBtn" class="pill green">Save</button>
+      <button id="closeFoodBtn" class="pill outline">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="historyModal" class="modal hidden">
+  <div class="PopCont">
+    <h2>Change History</h2>
+    <p class="hist-note">Visible to the vendor and admin only.</p>
+    <div id="historyList" class="history-list"></div>
+    <div class="popup-buttons"><button id="closeHistoryBtn" class="pill outline">Close</button></div>
+  </div>
+</div>
+
+<div id="receiptModal" class="modal hidden">
+  <div class="PopCont">
+    <h2>Receipt</h2>
+    <div id="receiptBody"></div>
+    <div class="popup-buttons"><button id="closeReceiptBtn" class="pill outline">Close</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
