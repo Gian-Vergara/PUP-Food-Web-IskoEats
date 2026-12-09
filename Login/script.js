@@ -68,7 +68,6 @@ function clean(input) {
   }
 }
 email.addEventListener("input", () => clean(email));
-password.addEventListener("input", () => clean(password));
 
 // ---- Show / hide password ----
 toggle.addEventListener("click", () => {
@@ -79,14 +78,8 @@ toggle.addEventListener("click", () => {
   toggle.setAttribute("aria-label", hidden ? "Hide password" : "Show password");
 });
 
-// ---- Replace this with your real backend check ----
-function authenticate(emailValue, passwordValue) {
-  // TODO: connect to your backend (the 3-attempt limit must also be enforced server-side)
-  return false;
-}
-
 // ---- Login ----
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (lockIfNeeded()) return;
 
@@ -105,23 +98,37 @@ form.addEventListener("submit", (e) => {
     error.textContent = "Enter your password.";
     return;
   }
-  if (!ALLOWED_ONLY.test(p1)) {
-    error.textContent = "Only letters, numbers and @ . - _ + are allowed.";
-    return;
-  }
-
-  if (authenticate(e1, p1)) {
+  loginBtn.disabled = true;
+  try {
+    const account = await IskoEatsAuth.login(e1, p1);
     setAttempts(0);
     error.textContent = "";
-    alert("Logged in as " + e1);
-    return;
-  }
-
-  const used = getAttempts() + 1;
-  setAttempts(used);
-  if (!lockIfNeeded()) {
-    const left = MAX_ATTEMPTS - used;
-    error.textContent = "Incorrect email or password. " + left + " attempt" + (left === 1 ? "" : "s") + " left. After 3 failed attempts, login will refresh after 3 minutes.";
+    const destinations = {
+      ADMIN: "../AdminUIFinal/Admin.html",
+      CUSTOMER: "../Customer/index.html",
+      VENDOR: "../Vendor/index.html"
+    };
+    const destination = destinations[account.role];
+    if (!destination) {
+      error.textContent = "This account does not have a supported role.";
+      return;
+    }
+    window.location.assign(new URL(destination, window.location.href).href);
+  } catch (loginError) {
+    if (loginError.status === 401) {
+      const used = getAttempts() + 1;
+      setAttempts(used);
+      if (!lockIfNeeded()) {
+        const left = MAX_ATTEMPTS - used;
+        error.textContent = loginError.message + " " + left + " attempt" + (left === 1 ? "" : "s") + " left.";
+      }
+    } else {
+      error.textContent = loginError.message;
+    }
+  } finally {
+    if (!lockIfNeeded()) {
+      loginBtn.disabled = false;
+    }
   }
 });
 

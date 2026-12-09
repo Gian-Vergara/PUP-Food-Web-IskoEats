@@ -10,10 +10,35 @@ const currentVendor = { firstName: 'John', middleName: 'Doe', lastName: 'Silvas'
 const vendorFullName = () => [currentVendor.firstName, currentVendor.middleName, currentVendor.lastName].filter(Boolean).join(' ');
 const canSeeHistory = ROLE === 'vendor' || ROLE === 'admin';
 const changeLog = [];
+const FOOD_HISTORY_STORAGE_KEY = 'iskoeats.vendor.food-history.v1';
 const ALLERGENS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Wheat', 'Soy', 'Fish', 'Shellfish', 'Honey', 'Mushroom', 'Corn', 'Coconut', 'Chocolate'];
 function logChange(action, title, detail) {
-  changeLog.unshift({ action, title, detail, time: new Date(), by: ROLE === 'admin' ? 'Admin' : vendorFullName() });
+  const time = new Date();
+  changeLog.unshift({ action, title, detail, time, by: ROLE === 'admin' ? 'Admin' : vendorFullName() });
+  let foodHistorySaved = true;
+  if (action === 'Added' || action === 'Deleted') {
+    try {
+      const serializedHistory = localStorage.getItem(FOOD_HISTORY_STORAGE_KEY);
+      const history = serializedHistory === null ? [] : JSON.parse(serializedHistory);
+      if (!Array.isArray(history)) throw new TypeError('Saved food history must be a list.');
+      history.unshift({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2),
+        action,
+        foodName: title,
+        detail,
+        vendorName: vendorFullName(),
+        stallName: stall.name,
+        createdAt: time.toISOString()
+      });
+      localStorage.setItem(FOOD_HISTORY_STORAGE_KEY, JSON.stringify(history));
+    } catch (error) {
+      console.error('Unable to save vendor food history.', error);
+      toast('Food history could not be saved: ' + error.message);
+      foodHistorySaved = false;
+    }
+  }
   if (!$('historyModal').classList.contains('hidden')) renderHistory();
+  return foodHistorySaved;
 }
 const foods = [];   // starts empty; vendors add their own with the + button
 const STEPS = ['Pending', 'Preparing', 'Ready', 'Completed'];
@@ -264,9 +289,12 @@ $('deleteFoodBtn').onclick = () => {
   if (i === -1) return;
   if (!confirm('Delete "' + foods[i].name + '"? This cannot be undone.')) return;
   const [gone] = foods.splice(i, 1);
-  logChange('Deleted', gone.name, `₱${gone.price}, stock ${gone.stock}`);
+  const foodHistorySaved =
+    logChange('Deleted', gone.name, `₱${gone.price}, stock ${gone.stock}`);
   renderMenu(); $('foodModal').classList.add('hidden');
-  toast('Food deleted');
+  toast(foodHistorySaved
+    ? 'Food deleted'
+    : 'Food deleted, but its history could not be saved.');
 };
 $('addFoodBtn').onclick = () => openFoodModal(null);
 $('closeFoodBtn').onclick = () => $('foodModal').classList.add('hidden');

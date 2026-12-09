@@ -68,6 +68,8 @@ class IskoeatsBackendApplicationTests {
                                         """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.role").value("CUSTOMER"))
+                .andExpect(jsonPath("$.status").value("Approved"))
+                .andExpect(jsonPath("$.createdAt").isNotEmpty())
                 .andExpect(jsonPath("$.password").doesNotExist());
 
         var savedCustomer =

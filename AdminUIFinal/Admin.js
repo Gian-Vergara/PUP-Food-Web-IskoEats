@@ -1,6 +1,7 @@
 
 // NOTE: Code below is grouped by feature: navigation, student forms, student editing, then vendor editing.
-// Account data is loaded and saved through the Java API; never store account passwords in the browser.
+// Account data uses the Java API unless temporary browser-only demo mode is enabled.
+// Never persist account passwords in the browser.
 
     // STUDENT / VENDOR MODE AND ADD-FORM OPEN/CLOSE
 
@@ -9,22 +10,37 @@
     const Cancel = document.getElementById("Cancel");
     const editVendorContainer = document.getElementById("editvendorcontainer");
     const addVendorContainer = document.getElementById("addvendorcontainer");
+    const adminSearchInput = document.getElementById("admin-search-input");
+    const adminSearchButton = document.getElementById("admin-search-button");
+    const adminListLabel = document.getElementById("admin-list-label");
+    const adminSearchStatus = document.getElementById("admin-search-status");
 
 
-    // Students and Vendors toggle pill
-    const Choice1 = document.getElementById("Choice1");
-    const Choice2 = document.getElementById("Choice2");
-
-    Choice1.addEventListener("click", function () {
-        document.body.classList.remove("vendor-mode");
-        AddStudents.textContent = "+ Add Customer";
-        updatePendingCount();
+    // Keep the selected account type and its related controls in sync.
+    const accountTypeSelect = document.getElementById("account-type-select");
+    accountTypeSelect.addEventListener("change", function () {
+        const isVendorMode = accountTypeSelect.value === "vendors";
+        document.body.classList.toggle("vendor-mode", isVendorMode);
+        AddStudents.textContent = isVendorMode ? "+ Add Vendor" : "+ Add Customer";
+        adminListLabel.textContent = isVendorMode ? "Vendor List" : "Customer List";
+        if (isVendorMode) {
+            updateVendorStatusCounts();
+        } else {
+            updatePendingCount();
+        }
+        applyAccountSearch();
     });
 
-    Choice2.addEventListener("click", function () {
-        document.body.classList.add("vendor-mode");
-        AddStudents.textContent = "+ Add Vendor";
-        updateVendorStatusCounts();
+    adminSearchInput.addEventListener("input", applyAccountSearch);
+    adminSearchButton.addEventListener("click", function() {
+        adminSearchInput.focus();
+        applyAccountSearch();
+    });
+    adminSearchInput.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            applyAccountSearch();
+        }
     });
 
 
@@ -59,7 +75,7 @@
     const customerPasswordRequirement = createPasswordRequirement(
         customerpassword,
         document.getElementById("customerpasswordhelp"),
-        true
+        !window.ISKOEATS_DEMO_MODE
     );
     const customerid = document.getElementById("customerid");
 
@@ -68,19 +84,97 @@
     const pendingCounter = document.getElementById("s1");
     const approvedCounter = document.getElementById("s2");
     const savedStudents = [];
+    const accountDeleteModal = document.getElementById("account-delete-modal");
+    const accountDeleteTitle = document.getElementById("account-delete-title");
+    const accountDeleteMessage = document.getElementById("account-delete-message");
+    const cancelAccountDelete = document.getElementById("cancel-account-delete");
+    const confirmAccountDelete = document.getElementById("confirm-account-delete");
+    let pendingAccountDeletion = null;
 
-    function createStatusBadge(status) {
-        const statusBadge = document.createElement("span");
-        const statusClass = status.toLowerCase();
-        statusBadge.classList.add(statusClass);
-        statusBadge.textContent = status;
-
-        const statusdot = document.createElement("span");
-        statusdot.classList.add(statusClass + "-dot");
-        statusBadge.prepend(statusdot);
-
-        return statusBadge;
+    function openAccountDeleteConfirmation(type, index, accountId, accountName) {
+        pendingAccountDeletion = {
+            type: type,
+            index: index,
+            accountId: String(accountId)
+        };
+        accountDeleteTitle.textContent =
+            type === "customer" ? "Delete customer?" : "Delete vendor?";
+        accountDeleteMessage.textContent =
+            "Are you sure you want to remove " + accountName + "?";
+        cancelAccountDelete.disabled = false;
+        confirmAccountDelete.disabled = false;
+        accountDeleteModal.classList.add("is-open");
+        accountDeleteModal.setAttribute("aria-hidden", "false");
+        cancelAccountDelete.focus();
     }
+
+    function closeAccountDeleteConfirmation() {
+        accountDeleteModal.classList.remove("is-open");
+        accountDeleteModal.setAttribute("aria-hidden", "true");
+        pendingAccountDeletion = null;
+        cancelAccountDelete.disabled = false;
+        confirmAccountDelete.disabled = false;
+    }
+
+    cancelAccountDelete.addEventListener("click", closeAccountDeleteConfirmation);
+    accountDeleteModal.addEventListener("click", function(event) {
+        if (event.target === accountDeleteModal && !confirmAccountDelete.disabled) {
+            closeAccountDeleteConfirmation();
+        }
+    });
+    document.addEventListener("keydown", function(event) {
+        if (
+            event.key === "Escape" &&
+            accountDeleteModal.classList.contains("is-open") &&
+            !confirmAccountDelete.disabled
+        ) {
+            closeAccountDeleteConfirmation();
+        }
+    });
+    confirmAccountDelete.addEventListener("click", async function() {
+        if (!pendingAccountDeletion) {
+            throw new Error("Select an account to delete first.");
+        }
+
+        const deletion = pendingAccountDeletion;
+        const records =
+            deletion.type === "customer" ? savedStudents : savedVendors;
+        const record = records[deletion.index];
+        if (!record || String(record.accountId) !== deletion.accountId) {
+            throw new RangeError("The selected account no longer matches its saved record.");
+        }
+
+        confirmAccountDelete.disabled = true;
+        cancelAccountDelete.disabled = true;
+        const collection = deletion.type === "customer" ? "customers" : "vendors";
+        try {
+            await IskoEatsAuth.api(
+                "/admin/" + collection + "/" + encodeURIComponent(deletion.accountId),
+                { method: "DELETE" }
+            );
+        } catch (error) {
+            cancelAccountDelete.disabled = false;
+            confirmAccountDelete.disabled = false;
+            alert(error.message);
+            return;
+        }
+
+        records.splice(deletion.index, 1);
+        closeAccountDeleteConfirmation();
+        if (deletion.type === "customer") {
+            editStudentContainer.classList.remove("open");
+            editingStudentRow = null;
+            editStudentPasswordRequirement.reset();
+            resetPasswordVisibility(editStudentPassword, editStudentPasswordEye);
+            renderStudentRows();
+        } else {
+            editVendorContainer.classList.remove("on");
+            editingVendorRow = null;
+            editVendorPasswordRequirement.reset();
+            resetPasswordVisibility(editVendorPassword, editVendorPasswordEye);
+            renderVendorRows();
+        }
+    });
 
     function createStudentRow(student, savedIndex) {
         const newcustomeruser = document.createElement("div");
@@ -102,13 +196,10 @@
         customeridinfo.classList.add("Idinfo");
         customeridinfo.textContent = student.id;
 
-        const statusinfo = document.createElement("span");
-        statusinfo.classList.add("statusinfo");
-        statusinfo.appendChild(createStatusBadge(student.status || "Pending"));
+        const dateAdded = document.createElement("span");
+        dateAdded.classList.add("customer-date");
+        dateAdded.textContent = formatAddedDate(student.createdAt);
 
-
-
-        //this is the status container as a whole including those edit and delete
         const messageicon = document.createElement("i");
         messageicon.classList.add("fa-regular", "fa-paper-plane", "student-report");
 
@@ -117,20 +208,13 @@
         editbutton.classList.add("buttoncondition", "edit-student");
         editbutton.textContent = "Edit";
 
-        // Create Delete button
-        const deletebutton = document.createElement("button");
-        deletebutton.type = "button";
-        deletebutton.classList.add("buttoncondition", "delete-student");
-        deletebutton.textContent = "Delete";
-
         newcustomeruser.append(
             customernameinfo,
             customeremailinfo,
             customeridinfo,
-            statusinfo,
+            dateAdded,
             messageicon,
-            editbutton,
-            deletebutton
+            editbutton
         );
 
         return newcustomeruser;
@@ -168,16 +252,26 @@
         });
     }
 
+    function formatAddedDate(createdAt) {
+        if (typeof createdAt !== "string" || !createdAt.trim()) {
+            return "Date unavailable";
+        }
+
+        const date = new Date(createdAt);
+        return Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleDateString();
+    }
+
     function renderStudentRows() {
         innerApprovalContainer.querySelectorAll(".customerinfo").forEach(function(row) {
             row.remove();
         });
         savedStudents.forEach(function(student, index) {
-            if (student.status !== "Approved") {
-                innerApprovalContainer.appendChild(createStudentRow(student, index));
-            }
+            innerApprovalContainer.appendChild(createStudentRow(student, index));
         });
         updatePendingCount();
+        if (!document.body.classList.contains("vendor-mode")) {
+            applyCustomerSearch();
+        }
     }
 
     savecustomer.addEventListener("click", async function(){
@@ -192,7 +286,7 @@
             return;
         }
 
-        if (!customerPasswordRequirement.validate()) {
+        if (!window.ISKOEATS_DEMO_MODE && !customerPasswordRequirement.validate()) {
             customerpassword.focus();
             return;
         }
@@ -208,6 +302,7 @@
             }
         });
         savedStudents.unshift(toStudentRecord(account));
+        adminSearchInput.value = "";
         renderStudentRows();
     } catch (error) {
         alert(error.message);
@@ -235,7 +330,6 @@
 
     const Cancel2 = document.getElementById("Cancel2");
     const editStudentContainer = document.getElementById("editstudentcontainer");
-    const studentStatus = editStudentContainer.querySelector("#editstatus");
     const editCustomerSave = editStudentContainer.querySelector("#saveeditcustomer"); // Save button for the saveeditcustomer handler.
     const editStudentPassword = editStudentContainer.querySelector("#editstudentpassword");
     const editStudentPasswordRequirement = createPasswordRequirement(
@@ -284,9 +378,6 @@
         editStudentContainer.querySelector("#studentid").value =
             studentinnercontainerinfo.querySelector("#Idinfo, .Idinfo").textContent.trim();
 
-        studentStatus.value =
-            studentinnercontainerinfo.querySelector(".statusinfo > span").textContent.trim();
-
     });
 
     Cancel2.addEventListener("click", function(){
@@ -295,6 +386,31 @@
         editStudentPasswordRequirement.reset();
         resetPasswordVisibility(editStudentPassword, editStudentPasswordEye);
     });
+
+    editStudentContainer.querySelector("#delete-edit-customer").addEventListener(
+        "click",
+        function() {
+            if (!editingStudentRow) {
+                throw new Error("Select a customer to edit first.");
+            }
+
+            const savedIndex = Number(editingStudentRow.dataset.savedStudentIndex);
+            if (
+                !Number.isInteger(savedIndex) ||
+                savedIndex < 0 ||
+                savedIndex >= savedStudents.length
+            ) {
+                throw new RangeError("The edited customer no longer matches its saved record.");
+            }
+
+            openAccountDeleteConfirmation(
+                "customer",
+                savedIndex,
+                editingStudentRow.dataset.accountId,
+                savedStudents[savedIndex].name
+            );
+        }
+    );
 
 
 
@@ -339,7 +455,7 @@
                         name: name,
                         email: email,
                         studentNumber: id,
-                        status: studentStatus.value,
+                        status: "Approved",
                         password: editStudentPassword.value
                     }
                 }
@@ -350,15 +466,7 @@
             return;
         }
 
-        if (savedStudents[index].status === "Approved") {
-            editingStudentRow.remove();
-        } else {
-            editingStudentRow.querySelector(".statusinfo").replaceChildren(
-                createStatusBadge(savedStudents[index].status)
-            );
-        }
-
-        updatePendingCount();
+        renderStudentRows();
         editStudentContainer.classList.remove("open");
         editingStudentRow = null;
         editStudentPasswordRequirement.reset();
@@ -380,16 +488,21 @@
     const vendorDocumentsModal = document.getElementById("vendor-documents-modal");
     const vendorDocumentsName = vendorDocumentsModal.querySelector("#vendorname");
     const closeVendorDocumentsButton = vendorDocumentsModal.querySelector(".document-modal-close");
+    const vendorFoodHistoryModal = document.getElementById("vendor-food-history-modal");
+    const vendorFoodHistoryVendor = document.getElementById("vendor-food-history-vendor");
+    const vendorFoodHistoryList = document.getElementById("vendor-food-history-list");
+    const closeVendorFoodHistoryButton =
+        vendorFoodHistoryModal.querySelector(".document-modal-close");
+    const vendorFoodHistoryStorageKey = "iskoeats.vendor.food-history.v1";
     const editVendorForm = editVendorContainer.querySelector("#innereditvendorcontainer");
-    const editVendorStatus = editVendorForm.querySelector("#editvendorstatus");
     const editVendorVerification = editVendorForm.querySelector("#editvendorverification");
-    const addVendorStatus = document.getElementById("addvendorstatus");
+    const deleteEditedVendorButton = editVendorForm.querySelector("#delete-edit-vendor");
     const addVendorVerification = document.getElementById("addvendorverification");
     const addvendorpassword = document.getElementById("addvendorpassword");
     const addVendorPasswordRequirement = createPasswordRequirement(
         addvendorpassword,
         document.getElementById("addvendorpasswordhelp"),
-        true
+        !window.ISKOEATS_DEMO_MODE
     );
     const editVendorPassword = editVendorForm.querySelector("#editvendorpassword");
     const editVendorPasswordRequirement = createPasswordRequirement(
@@ -399,6 +512,7 @@
     );
     let editingVendorRow = null;
     let documentModalTrigger = null;
+    let vendorFoodHistoryTrigger = null;
 
     function closeVendorDocumentsModal() {
         vendorDocumentsModal.classList.remove("is-open");
@@ -421,17 +535,146 @@
         }
     });
 
-    function setVendorStatuses(row, accountStatus, verificationStatus) {
-        row.querySelectorAll(".vendor-account-status [data-status]").forEach(function(badge) {
-            badge.style.display = badge.dataset.status === accountStatus ? "flex" : "none";
+    function closeVendorFoodHistoryModal() {
+        vendorFoodHistoryModal.classList.remove("is-open");
+        vendorFoodHistoryModal.setAttribute("aria-hidden", "true");
+        if (vendorFoodHistoryTrigger && document.contains(vendorFoodHistoryTrigger)) {
+            vendorFoodHistoryTrigger.focus();
+        }
+        vendorFoodHistoryTrigger = null;
+    }
+
+    closeVendorFoodHistoryButton.addEventListener("click", closeVendorFoodHistoryModal);
+    vendorFoodHistoryModal.addEventListener("click", function(event) {
+        if (event.target === vendorFoodHistoryModal) {
+            closeVendorFoodHistoryModal();
+        }
+    });
+    document.addEventListener("keydown", function(event) {
+        if (
+            event.key === "Escape" &&
+            vendorFoodHistoryModal.classList.contains("is-open")
+        ) {
+            closeVendorFoodHistoryModal();
+        }
+    });
+
+    function readVendorFoodHistory(vendor) {
+        const serializedHistory = window.localStorage.getItem(vendorFoodHistoryStorageKey);
+        if (serializedHistory === null) {
+            return [];
+        }
+
+        const entries = JSON.parse(serializedHistory);
+        if (!Array.isArray(entries)) {
+            throw new TypeError("Saved food history must be a list.");
+        }
+
+        entries.forEach(function(entry) {
+            if (
+                !entry ||
+                ["Added", "Deleted"].indexOf(entry.action) === -1 ||
+                typeof entry.foodName !== "string" ||
+                typeof entry.detail !== "string" ||
+                typeof entry.vendorName !== "string" ||
+                typeof entry.stallName !== "string" ||
+                typeof entry.createdAt !== "string" ||
+                Number.isNaN(new Date(entry.createdAt).getTime())
+            ) {
+                throw new TypeError("A saved food history entry is invalid.");
+            }
         });
+
+        const vendorName = normalizeAdminSearchText(vendor.name);
+        const stallName = normalizeAdminSearchText(vendor.stall);
+        return entries
+            .filter(function(entry) {
+                return normalizeAdminSearchText(entry.vendorName) === vendorName ||
+                    normalizeAdminSearchText(entry.stallName) === stallName;
+            })
+            .sort(function(left, right) {
+                return new Date(right.createdAt).getTime() -
+                    new Date(left.createdAt).getTime();
+            });
+    }
+
+    function renderVendorFoodHistory(vendor) {
+        vendorFoodHistoryList.textContent = "";
+        let entries;
+        try {
+            entries = readVendorFoodHistory(vendor);
+        } catch (error) {
+            const errorMessage = document.createElement("p");
+            errorMessage.className = "vendor-food-history-error";
+            errorMessage.setAttribute("role", "alert");
+            errorMessage.textContent = "Food history could not be loaded: " + error.message;
+            vendorFoodHistoryList.appendChild(errorMessage);
+            return;
+        }
+
+        if (entries.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "vendor-food-history-empty";
+            emptyMessage.textContent = "No food activity recorded yet.";
+            vendorFoodHistoryList.appendChild(emptyMessage);
+            return;
+        }
+
+        entries.forEach(function(entry) {
+            const item = document.createElement("article");
+            item.className = "vendor-food-history-entry";
+            item.setAttribute("role", "listitem");
+
+            const header = document.createElement("div");
+            header.className = "vendor-food-history-entry-header";
+
+            const action = document.createElement("span");
+            action.className = "vendor-food-history-action " +
+                entry.action.toLowerCase();
+            action.textContent = entry.action;
+
+            const timestamp = document.createElement("time");
+            timestamp.className = "vendor-food-history-time";
+            timestamp.dateTime = entry.createdAt;
+            timestamp.textContent = new Date(entry.createdAt).toLocaleString(undefined, {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+                hour: "numeric",
+                minute: "2-digit"
+            });
+
+            const foodName = document.createElement("h3");
+            foodName.className = "vendor-food-history-name";
+            foodName.textContent = entry.foodName;
+
+            const detail = document.createElement("p");
+            detail.className = "vendor-food-history-detail";
+            detail.textContent = entry.detail;
+
+            header.append(action, timestamp);
+            item.append(header, foodName, detail);
+            vendorFoodHistoryList.appendChild(item);
+        });
+    }
+
+    function openVendorFoodHistory(vendor, trigger) {
+        vendorFoodHistoryVendor.textContent = vendor.name + " - " + vendor.stall;
+        renderVendorFoodHistory(vendor);
+        vendorFoodHistoryTrigger = trigger;
+        vendorFoodHistoryModal.classList.add("is-open");
+        vendorFoodHistoryModal.setAttribute("aria-hidden", "false");
+        closeVendorFoodHistoryButton.focus();
+    }
+
+    function setVendorVerification(row, verificationStatus) {
         row.querySelectorAll(".vendor-verification-status [data-status]").forEach(function(badge) {
             badge.style.display = badge.dataset.status === verificationStatus ? "flex" : "none";
         });
     }
 
-    function getVendorStatus(row, selector) {
-        const badges = row.querySelectorAll(selector + " [data-status]");
+    function getVendorVerification(row) {
+        const badges = row.querySelectorAll(".vendor-verification-status [data-status]");
         let visibleBadge = null;
         badges.forEach(function(badge) {
             if (badge.style.display !== "none") {
@@ -452,11 +695,10 @@
         row.querySelector(".vendor-stall").textContent = vendor.stall;
         row.querySelector("#documents").classList.add("vendor-documents");
         row.querySelector("#edit2").classList.add("edit-vendor");
-        row.querySelector("#delete2").classList.add("vendor-delete");
         row.querySelectorAll("[id]").forEach(function(element) {
             element.removeAttribute("id");
         });
-        setVendorStatuses(row, vendor.status, vendor.verification);
+        setVendorVerification(row, vendor.verification);
         return row;
     }
 
@@ -492,21 +734,20 @@
 
     function updateVendorStatusCounts() {
         let pendingCount = 0;
-        let approvedVerifiedCount = 0;
+        let verifiedCount = 0;
 
         savedVendors.forEach(function(vendor) {
-            if (vendor.status === "Pending") {
+            if (vendor.verification === "notverified") {
                 pendingCount += 1;
-            }
-            if (vendor.status === "Approved" && vendor.verification === "verified") {
-                approvedVerifiedCount += 1;
+            } else if (vendor.verification === "verified") {
+                verifiedCount += 1;
             }
         });
 
         if (document.body.classList.contains("vendor-mode")) {
             pendingCounter.textContent = String(pendingCount);
         }
-        document.getElementById("s3").textContent = String(approvedVerifiedCount);
+        document.getElementById("s3").textContent = String(verifiedCount);
     }
 
     function renderVendorRows() {
@@ -514,20 +755,242 @@
             row.remove();
         });
         savedVendors.forEach(function(vendor, index) {
-            // Approved and verified vendors are managed in Remove Vendors.
-            if (vendor.status === "Approved" && vendor.verification === "verified") {
-                return;
-            }
-
             vendorList.appendChild(createVendorRow(vendor, index));
         });
         updateVendorStatusCounts();
+        if (document.body.classList.contains("vendor-mode")) {
+            applyVendorSearch();
+        }
     }
 
     renderVendorRows();
 
+    function normalizeAdminSearchText(value) {
+        return String(value || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    }
+
+    function getAdminEditDistance(left, right) {
+        let previousRow = Array.from({ length: right.length + 1 }, function(_, index) {
+            return index;
+        });
+
+        for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
+            const currentRow = [leftIndex];
+            for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
+                const substitutionCost =
+                    left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1;
+                currentRow[rightIndex] = Math.min(
+                    currentRow[rightIndex - 1] + 1,
+                    previousRow[rightIndex] + 1,
+                    previousRow[rightIndex - 1] + substitutionCost
+                );
+            }
+            previousRow = currentRow;
+        }
+
+        return previousRow[right.length];
+    }
+
+    function getAdminMatchType(values, query) {
+        if (!query) {
+            return "exact";
+        }
+
+        const fields = values.map(normalizeAdminSearchText);
+        if (fields.some(function(field) { return field === query; })) {
+            return "exact";
+        }
+        if (fields.some(function(field) { return field.includes(query); })) {
+            return "partial";
+        }
+
+        const queryWords = query.split(/\s+/);
+        const fieldWords = fields.flatMap(function(field) {
+            return field.split(/[^a-z0-9]+/).filter(Boolean);
+        });
+        const allWordsMatch = queryWords.every(function(queryWord) {
+            const maxDistance = queryWord.length < 4
+                ? 0
+                : Math.max(1, Math.floor(queryWord.length * 0.2));
+
+            return fieldWords.some(function(fieldWord) {
+                return fieldWord === queryWord ||
+                    (maxDistance > 0 &&
+                        getAdminEditDistance(queryWord, fieldWord) <= maxDistance);
+            });
+        });
+
+        return allWordsMatch ? "similar" : null;
+    }
+
+    function getMatchRank(matchType) {
+        return matchType === "exact" ? 0 : matchType === "partial" ? 1 : 2;
+    }
+
+    function applyAccountSearch() {
+        const isVendorMode = accountTypeSelect.value === "vendors";
+        adminSearchInput.placeholder = isVendorMode ? "Search Vendor" : "Search Customer";
+        adminSearchInput.setAttribute(
+            "aria-label",
+            isVendorMode ? "Search vendor list" : "Search customer list"
+        );
+        adminSearchButton.setAttribute(
+            "aria-label",
+            isVendorMode ? "Search vendor list" : "Search customer list"
+        );
+
+        if (isVendorMode) {
+            applyVendorSearch();
+        } else {
+            applyCustomerSearch();
+        }
+    }
+
+    function applyCustomerSearch() {
+        const query = normalizeAdminSearchText(adminSearchInput.value);
+        const rows = Array.from(innerApprovalContainer.querySelectorAll(".customerinfo"));
+        const matches = [];
+
+        rows.forEach(function(row) {
+            const index = Number(row.dataset.savedStudentIndex);
+            const student = savedStudents[index];
+            const matchType = student
+                ? getAdminMatchType([student.name, student.email, student.id], query)
+                : null;
+            row.hidden = matchType === null;
+
+            if (matchType !== null) {
+                matches.push({ row: row, index: index, rank: getMatchRank(matchType) });
+            }
+        });
+
+        matches.sort(function(left, right) {
+            return left.rank - right.rank || left.index - right.index;
+        });
+        matches.forEach(function(match) {
+            innerApprovalContainer.appendChild(match.row);
+        });
+
+        let emptyMessage = innerApprovalContainer.querySelector(".admin-search-empty");
+        if (matches.length === 0) {
+            if (!emptyMessage) {
+                emptyMessage = document.createElement("p");
+                emptyMessage.className = "admin-search-empty";
+                innerApprovalContainer.appendChild(emptyMessage);
+            }
+            emptyMessage.textContent = query
+                ? "No customers match your search."
+                : "No customers.";
+        } else if (emptyMessage) {
+            emptyMessage.remove();
+        }
+        if (!document.body.classList.contains("vendor-mode")) {
+            if (!query) {
+                adminSearchStatus.textContent = "";
+            } else if (matches.length === 0) {
+                adminSearchStatus.textContent = "No matches found.";
+            } else {
+                const exactCount = matches.filter(function(match) {
+                    return match.rank === 0;
+                }).length;
+                adminSearchStatus.textContent =
+                    matches.length + " match(es); " + exactCount + " exact match(es).";
+            }
+        }
+    }
+
+    function applyVendorSearch() {
+        const query = normalizeAdminSearchText(adminSearchInput.value);
+        const rows = Array.from(vendorList.querySelectorAll(".vendor-row"));
+        const matches = [];
+
+        rows.forEach(function(row) {
+            const index = Number(row.dataset.savedVendorIndex);
+            const vendor = savedVendors[index];
+            const matchType = vendor
+                ? getAdminMatchType(
+                    [vendor.name, vendor.email, vendor.stall, vendor.status, vendor.verification],
+                    query
+                )
+                : null;
+            row.hidden = matchType === null;
+
+            if (matchType !== null) {
+                matches.push({ row: row, index: index, rank: getMatchRank(matchType) });
+            }
+        });
+
+        matches.sort(function(left, right) {
+            return left.rank - right.rank || left.index - right.index;
+        });
+        matches.forEach(function(match) {
+            vendorList.appendChild(match.row);
+        });
+
+        let emptyMessage = vendorList.querySelector(".admin-search-empty");
+        if (matches.length === 0) {
+            if (!emptyMessage) {
+                emptyMessage = document.createElement("p");
+                emptyMessage.className = "admin-search-empty";
+                vendorList.appendChild(emptyMessage);
+            }
+            emptyMessage.textContent = query
+                ? "No vendors match your search."
+                : "No vendors.";
+        } else if (emptyMessage) {
+            emptyMessage.remove();
+        }
+        if (document.body.classList.contains("vendor-mode")) {
+            if (!query) {
+                adminSearchStatus.textContent = "";
+            } else if (matches.length === 0) {
+                adminSearchStatus.textContent = "No matches found.";
+            } else {
+                const exactCount = matches.filter(function(match) {
+                    return match.rank === 0;
+                }).length;
+                adminSearchStatus.textContent =
+                    matches.length + " match(es); " + exactCount + " exact match(es).";
+            }
+        }
+    }
+
     vendorList.addEventListener("click", function(event) {
         if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const historyButton = event.target.closest(".vendor-history");
+        if (historyButton) {
+            const selectedVendorRow = historyButton.closest(".vendor-row");
+            if (!selectedVendorRow) {
+                return;
+            }
+
+            const vendor = savedVendors.find(function(savedVendor) {
+                return String(savedVendor.accountId) === selectedVendorRow.dataset.accountId;
+            });
+            if (!vendor) {
+                vendorFoodHistoryVendor.textContent = "";
+                vendorFoodHistoryList.textContent = "";
+                const errorMessage = document.createElement("p");
+                errorMessage.className = "vendor-food-history-error";
+                errorMessage.setAttribute("role", "alert");
+                errorMessage.textContent =
+                    "Food history could not be loaded: the selected vendor was not found.";
+                vendorFoodHistoryList.appendChild(errorMessage);
+                vendorFoodHistoryTrigger = historyButton;
+                vendorFoodHistoryModal.classList.add("is-open");
+                vendorFoodHistoryModal.setAttribute("aria-hidden", "false");
+                closeVendorFoodHistoryButton.focus();
+                return;
+            }
+
+            openVendorFoodHistory(vendor, historyButton);
             return;
         }
 
@@ -565,15 +1028,33 @@
             editingVendorRow.querySelector(".vendor-email").textContent.trim();
         editVendorForm.querySelector("#editvendorstallname").value =
             editingVendorRow.querySelector(".vendor-stall").textContent.trim();
-        editVendorStatus.value = getVendorStatus(editingVendorRow, ".vendor-account-status");
-        editVendorVerification.value = getVendorStatus(
-            editingVendorRow,
-            ".vendor-verification-status"
-        );
+        editVendorVerification.value = getVendorVerification(editingVendorRow);
         editVendorContainer.classList.add("on");
     });
 
-    // Save edits to the selected vendor row, including both status values.
+    deleteEditedVendorButton.addEventListener("click", function() {
+        if (!editingVendorRow) {
+            throw new Error("Select a vendor to edit first.");
+        }
+
+        const savedIndex = Number(editingVendorRow.dataset.savedVendorIndex);
+        if (
+            !Number.isInteger(savedIndex) ||
+            savedIndex < 0 ||
+            savedIndex >= savedVendors.length
+        ) {
+            throw new RangeError("The edited vendor no longer matches its saved record.");
+        }
+
+        openAccountDeleteConfirmation(
+            "vendor",
+            savedIndex,
+            editingVendorRow.dataset.accountId,
+            savedVendors[savedIndex].name
+        );
+    });
+
+    // Save vendor details and verification while preserving the existing account status.
     editVendorForm.querySelector("#Save").addEventListener("click", async function() {
         if (!editingVendorRow) {
             alert("Select a vendor to edit first.");
@@ -609,7 +1090,7 @@
                             name: name,
                             email: email,
                             stallName: stall,
-                            status: editVendorStatus.value,
+                            status: savedVendors[index].status,
                             verification: editVendorVerification.value,
                             password: editVendorPassword.value
                         }
@@ -636,7 +1117,7 @@
         resetPasswordVisibility(editVendorPassword, editVendorPasswordEye);
     });
 
-    // Add a row using the same status badges and layout as the sample vendor.
+    // Add a row using the same verification pill and layout as the sample vendor.
     document.getElementById("Saveaddvendor").addEventListener("click", async function() {
         const name = document.getElementById("addvendorname").value.trim();
         const email = document.getElementById("addvendoremail").value.trim();
@@ -646,7 +1127,7 @@
             return;
         }
 
-        if (!addVendorPasswordRequirement.validate()) {
+        if (!window.ISKOEATS_DEMO_MODE && !addVendorPasswordRequirement.validate()) {
             addvendorpassword.focus();
             return;
         }
@@ -660,7 +1141,7 @@
                     email: email,
                     password: addvendorpassword.value,
                     stallName: stall,
-                    status: addVendorStatus.value,
+                    status: "Pending",
                     verification: addVendorVerification.value
                 }
             });
@@ -669,13 +1150,13 @@
             return;
         }
         savedVendors.unshift(toVendorRecord(account));
+        adminSearchInput.value = "";
         renderVendorRows();
         document.getElementById("addvendorname").value = "";
         document.getElementById("addvendoremail").value = "";
         addVendorPasswordRequirement.reset();
         resetPasswordVisibility(addvendorpassword, eyeviewvendor);
         document.getElementById("addvendorstallname").value = "";
-        addVendorStatus.value = "Pending";
         addVendorVerification.value = "verified";
         addVendorContainer.classList.remove("on");
     });
@@ -686,7 +1167,7 @@
         resetPasswordVisibility(addvendorpassword, eyeviewvendor);
     });
 
-    async function loadAccountsFromDatabase() {
+    async function loadAccounts() {
         try {
             const results = await Promise.all([
                 IskoEatsAuth.api("/admin/customers"),
@@ -718,7 +1199,7 @@
                         alert(error.message);
                     });
                 });
-                return loadAccountsFromDatabase();
+                return loadAccounts();
             }
         })
         .catch(function(error) {

@@ -141,6 +141,11 @@ public class UserAccount {
         return verification;
     }
 
+    // Return the instant the account was created.
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     // Apply customer profile and status changes, optionally replacing its password hash.
     public void updateCustomer(
             String name, String email, String studentNumber, String status, String passwordHash) {

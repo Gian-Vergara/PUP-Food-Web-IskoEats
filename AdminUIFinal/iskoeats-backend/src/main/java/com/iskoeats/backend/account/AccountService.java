@@ -28,6 +28,27 @@ public class AccountService {
                 .toList();
     }
 
+    // Approve legacy customer records once the application starts.
+    @Transactional
+    public void approveExistingCustomers() {
+        List<UserAccount> customersToApprove =
+                accounts.findAllByRoleOrderByCreatedAtDesc(AccountRole.CUSTOMER).stream()
+                        .filter(customer -> !"Approved".equals(customer.getStatus()))
+                        .toList();
+
+        customersToApprove.forEach(
+                customer ->
+                        customer.updateCustomer(
+                                customer.getName(),
+                                customer.getEmail(),
+                                customer.getStudentNumber(),
+                                "Approved",
+                                null));
+        if (!customersToApprove.isEmpty()) {
+            accounts.saveAll(customersToApprove);
+        }
+    }
+
     // Find an authenticated account using its normalized email address.
     @Transactional(readOnly = true)
     public UserAccount findByEmail(String email) {
@@ -35,7 +56,7 @@ public class AccountService {
                 .orElseThrow(() -> new IllegalStateException("Authenticated account was not found."));
     }
 
-    // Validate uniqueness, hash the password, and create a pending customer account.
+    // Validate uniqueness, hash the password, and create an approved customer account.
     @Transactional
     public AccountResponse createCustomer(CreateCustomerRequest request) {
         ensureEmailAvailable(request.email(), null);
@@ -51,7 +72,7 @@ public class AccountService {
                         AccountRole.CUSTOMER,
                         request.studentNumber().trim(),
                         null,
-                        "Pending",
+                        "Approved",
                         null);
         return AccountResponse.from(accounts.save(account));
     }

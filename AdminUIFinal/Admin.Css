@@ -116,6 +116,7 @@ html.embedded-page #Sidebar {
 /*Statistics*/
 
 .statscontainer{
+    position: relative;
     align-items: center;
     display: flex;
     justify-content: center;
@@ -127,6 +128,19 @@ html.embedded-page #Sidebar {
     width: 100%;
     gap: 22px;
     
+}
+
+.admin-home-heading{
+    position: absolute;
+    top: 82px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    color: rgb(94, 0, 0);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
 }
 
 .Cont{
@@ -171,6 +185,14 @@ html.embedded-page #Sidebar {
     
 }
 
+body:not(.vendor-mode) .statscontainer #Cont1{
+    display: none;
+}
+
+body.vendor-mode .statscontainer #Cont1{
+    display: flex;
+}
+
 body.vendor-mode .statscontainer #Cont2{
     display: none;
 }
@@ -178,10 +200,6 @@ body.vendor-mode .statscontainer #Cont2{
 body.vendor-mode .statscontainer #Cont3{
     display: flex;
 
-}
-
-#Cont1{
-    display: flex;
 }
 
 #Cont1, #Cont2, #Cont3{
@@ -203,62 +221,128 @@ body.vendor-mode .statscontainer #Cont3{
 
 }
 
-/*Students or Vendors*/
+/* Admin account search and controls */
 
-#outsideChoice{
-    margin-top: 50px;
-    margin-left: 600px;
-    align-items: center;
-    justify-content: center;
-    display: inline-flex;
-    background-color: rgb(99, 3, 3);
-    border-radius: 50px;
-}
-
-#Pick{
+#admin-list-toolbar{
     display: flex;
-    flex-direction: row;
-    gap: 13px;
-    padding: 5px;
+    width: 1300px;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 50px auto 0;
+    padding: 0 50px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+#admin-search{
+    flex: 1 1 500px;
+    min-width: 0;
+}
+
+#admin-search-container{
+    display: flex;
+    position: relative;
+    padding: 7px;
     align-items: center;
-    justify-content: center;
+    width: 100%;
+    max-width: 500px;
+    box-sizing: border-box;
+    border-radius: 14px;
 }
 
-#student, #vendor{
-    padding: 3px 9px;
-    margin: 0;
-    border-radius: 50px;
-    padding-left: 15px;
-    padding-right: 15px;
-    font-size: 23px;
-    font-weight: 600;
-}
-
-#student:hover, #vendor:hover{
+#admin-search-button{
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    transform: translateY(-50%);
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(0, 0, 0);
     cursor: pointer;
 }
 
-#student{
-    border-radius: 50px;
+#admin-search-button:hover{
+    border-radius: 50%;
+    background-color: rgba(133, 0, 0, 0.1);
+    color: rgb(133, 0, 0);
 }
 
-#Choice1{
-    background-color: rgb(245, 234, 199);
-    padding: 5px;border-radius: 50px;
+#admin-search-button:focus-visible{
+    outline: 2px solid rgb(133, 0, 0);
+    outline-offset: 2px;
 }
 
-#Choice2{
-    background-color: rgb(255, 255, 255);
-    padding: 5px;
-    border-radius: 50px;
+#admin-search-input{
+    flex: 1;
+    min-width: 0;
+    padding: 12px 12px 12px 42px;
+    border: none;
+    border-radius: 12px;
+    box-sizing: border-box;
+    font-size: 17px;
+    outline: 2px solid rgb(133, 0, 0);
+
 }
 
-#grid{
+#admin-search-input:focus{
+    outline-color: rgb(243, 190, 17);
+
+}
+
+#admin-search-meta{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 1.2em;
+    margin: 12px 0 0;
+}
+
+#admin-list-label{
+    margin: 0;
+    color: rgb(133, 0, 0);
+    font-size: 29px;
+    font-weight: 700;
+}
+
+#admin-search-status{
+    min-height: 1.2em;
+    color: rgb(94, 0, 0);
+    text-align: right;
+    margin: 0;
+}
+
+#account-controls{
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    margin: 7px 0 0;
+}
+
+#account-type-select{
+    width: 189px;
+    height: 44px;
+    margin: 0;
+    border: 2px solid rgb(133, 0, 0);
+    box-sizing: border-box;
+    font-weight: 500;
+}
+
+#innerapprovalcontainer .customerinfo[hidden],
+#innervendorcontainer .vendor-row[hidden]{
+    display: none !important;
+}
+
+.admin-search-empty{
+    color: rgb(94, 0, 0);
     text-align: center;
-    justify-content: center;
-    margin: auto;
-    margin-left: -1px;
-    padding-right: 2px;
 }
 
 /*button for ADDING STUDENTS*/
@@ -297,14 +381,16 @@ body.vendor-mode .statscontainer #Cont3{
     font-family: 'Arial', Times, serif;
     font-size: 18px;
     font-weight: bold;
+    width: 189px;
     padding: 5px;
     padding-left: 25px;
     padding-right: 25px;
     padding-top: 13px;
     padding-bottom: 10px;
-    margin-left: 260px;
+    margin-left: 0;
     border-radius: 50px;
     border: none;
+    box-sizing: border-box;
 }
 
 #Buttonforstudents:hover{
@@ -479,6 +565,54 @@ body.vendor-mode .statscontainer #Cont3{
     
 }
 
+#selection.edit-form-actions{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    width: 100%;
+    margin: 30px 0 0;
+}
+
+#selection.edit-form-actions .btnselect{
+    box-sizing: border-box;
+    height: 43px;
+    font-size: 16px;
+}
+
+#selection.edit-form-actions #saveeditcustomer,
+#selection.edit-form-actions #Save,
+#selection.edit-form-actions #Cancel2,
+#selection.edit-form-actions #Cancel3{
+    width: 96px;
+}
+
+#selection.edit-form-actions .edit-delete-button{
+    width: 145px;
+}
+
+.edit-secondary-actions{
+    display: flex;
+    gap: 8px;
+}
+
+.edit-delete-button{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-sizing: border-box;
+    font-size: 16px;
+    white-space: nowrap;
+    background-color: rgb(133, 0, 0);
+    color: rgb(255, 255, 255);
+}
+
+#selection.edit-form-actions #Cancel2,
+#selection.edit-form-actions #Cancel3{
+    margin: 0;
+}
+
 #Cancel{
     background-color: rgb(255, 255, 255);
     margin-right: 7px;
@@ -597,9 +731,13 @@ body.vendor-mode .statscontainer #Cont3{
 #profileinfocontainer{
     margin-top: 17px;
     border-radius: 10%;
-    background-color: rgb(167, 62, 62);
+    background-color: transparent;
     padding: 5%;
 
+}
+
+#Sidenames{
+    border-bottom: 1px solid rgba(255, 255, 255, 0.85);
 }
 
 #sidebarcontents{
@@ -607,33 +745,17 @@ body.vendor-mode .statscontainer #Cont3{
     margin-right: 16px;
 }
 
+#Homepage,
+#map,
+#inbox{
+    margin-left: -5px;
+    border-radius: 13px;
+    background-color: transparent;
+    padding: 4%;
+}
+
 #Homepage{
     margin-top: 10px;
-    margin-left: -5px;
-    border-radius: 13px;
-    background-color: rgb(167, 62, 62);
-    padding: 4%;
-}
-
-#removeusers{
-    margin-left: -5px;
-    border-radius: 13px;
-    background-color: rgb(167, 62, 62);
-    padding: 4%;
-}
-
-#removevendors{
-    border-radius: 13px;
-    margin-left: -5px;
-    background-color: rgb(167, 62, 62);  
-    padding: 4%;
-}
-
-#inbox{
-    border-radius: 13px;
-    margin-left: -5px;
-    background-color: rgb(167, 62, 62);
-    padding: 4%;
 }
 
 
@@ -673,7 +795,7 @@ body.vendor-mode .statscontainer #Cont3{
 /*Approval Container*/
 
 #approvalcontainer{
-    --student-cols: minmax(0, 1.2fr) minmax(0, 1.7fr) minmax(0, 1.2fr) 130px 28px 64px 76px;
+    --student-cols: minmax(0, 1.2fr) minmax(0, 1.7fr) minmax(0, 1.2fr) 130px 28px 64px;
     align-items: center;
     justify-content: center;
     display: flex;
@@ -745,11 +867,10 @@ body.vendor-mode .statscontainer #Cont3{
     white-space: nowrap;
 }
 
-#statusinfo,
-.statusinfo{
-   margin-left: 0; 
-   font-weight: 600;
-   justify-self: start;
+.customer-date{
+    font-weight: 500;
+    white-space: nowrap;
+    justify-self: start;
 }
 
 #dot,
@@ -885,19 +1006,6 @@ body.vendor-mode .statscontainer #Cont3{
     background-color: rgb(223, 223, 223);
 }
 
-#delete,
-.delete-student{
-    justify-self: start;
-    background-color: rgb(133, 0, 0);
-    color: rgb(255, 255, 255);
-    box-shadow: 1px 1px 6px 1px rgb(158, 15, 15);
-}
-
-#delete:hover,
-.delete-student:hover{
-    background-color: rgb(94, 0, 0);
-}
-
 .buttoncondition{
     padding: 5px;
     padding-left: 9px;
@@ -912,21 +1020,6 @@ body.vendor-mode .statscontainer #Cont3{
 
 /**Vendor Container tranistion/
 
-
-/* Smooth color swap for the Students / Vendors  */
-#Choice1, #Choice2 {
-    transition: background-color 0.3s ease;
-    cursor: pointer;
-}
-
-/* When vendor mode is on, the colors swap */
-body.vendor-mode #Choice1 {
-    background-color: rgb(255, 255, 255);
-}
-
-body.vendor-mode #Choice2 {
-    background-color: rgb(245, 234, 199);
-}
 
 /* Fade-in animation for whichever container is showing */
 @keyframes fadeSlide {
@@ -973,7 +1066,7 @@ body.vendor-mode #approvalcontainer {
 /* HEY DEV GIAN CHECK THIS ONE */
 .vendor-head,
 .vendor-row {
-    --vendor-cols: minmax(0, 1.2fr) minmax(0, 1.7fr) minmax(0, 1.2fr) 105px 125px 28px 100px 56px 64px;
+    --vendor-cols: minmax(0, 1.2fr) minmax(0, 1.7fr) minmax(0, 1.2fr) 125px 28px 76px 100px 56px;
     display: grid;
     grid-template-columns: var(--vendor-cols);
     align-items: center;
@@ -981,13 +1074,7 @@ body.vendor-mode #approvalcontainer {
     gap: 10px;
 }
 
-/* Header: STATUS covers both the account status and verification columns */
-.vendor-head #stallstatus {
-    grid-column: span 2;
-}
-
 /* Keep the pills and buttons from stretching */
-.vendor-row .vendor-account-status,
 .vendor-row .vendor-verification-status,
 .vendor-row button {
     justify-self: start;
@@ -1078,11 +1165,68 @@ body.vendor-mode #approvalcontainer {
     background-color: rgb(223, 223, 223);
 }
 
-#delete2,
-.vendor-delete{
+.vendor-history{
     background-color: rgb(133, 0, 0);
     color: rgb(255, 255, 255);
     box-shadow: 1px 1px 6px 1px rgb(158, 15, 15);
+}
+
+.account-delete-modal{
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.account-delete-modal.is-open{
+    display: flex;
+}
+
+.account-delete-dialog{
+    box-sizing: border-box;
+    width: min(380px, 100%);
+    padding: 25px;
+    border-radius: 15px;
+    background-color: #fff;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+.account-delete-dialog h2{
+    margin: 0 0 12px;
+    color: rgb(133, 0, 0);
+    font-size: 25px;
+}
+
+.account-delete-dialog p{
+    margin: 0 0 22px;
+    color: #4b3b3b;
+}
+
+.account-delete-actions{
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.account-delete-actions button{
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 15px;
+    font-size: 16px;
+}
+
+#cancel-account-delete{
+    background-color: #e5e5e5;
+}
+
+#confirm-account-delete{
+    background-color: #c90000;
+    color: #fff;
 }
 
 /*Edit button for vendor part*/
@@ -1226,14 +1370,6 @@ body.vendor-mode #approvalcontainer {
     margin: 0 10px;
 }
 
-#topic{
-    margin: 0 10px;
-    font-size: 21px;
-    padding: 8px;
-    border-radius: 7px;
-    outline-color: red;
-}
-
 .report-actions{
     display: flex;
     flex-direction: row;
@@ -1276,14 +1412,19 @@ body.vendor-mode #approvalcontainer {
 
 
 #vendor-report,
-.vendor-report{
+.vendor-report,
+#student-report,
+.student-report{
     color: rgb(0, 0, 0);
+    cursor: pointer;
+    transition: color 0.18s ease;
 }
 
 #vendor-report:hover,
-.vendor-report:hover{
+.vendor-report:hover,
+#student-report:hover,
+.student-report:hover{
     color: red;
-    cursor: pointer;
 }
 
 #block.pop{
@@ -1313,7 +1454,8 @@ body.vendor-mode #approvalcontainer {
 
 /*clickable document part for vendors*/
 
-.vendor-documents-modal{
+.vendor-documents-modal,
+.vendor-food-history-modal{
     display: none;
     position: fixed;
     inset: 0;
@@ -1325,51 +1467,131 @@ body.vendor-mode #approvalcontainer {
     -webkit-backdrop-filter: blur(2px);
 }
 
-.vendor-documents-modal.is-open{
+.vendor-documents-modal.is-open,
+.vendor-food-history-modal.is-open{
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.vendor-documents-dialog{
+.vendor-documents-dialog,
+.vendor-food-history-dialog{
     background-color: rgb(255, 255, 255);
     width: min(560px, calc(100vw - 32px));
-    height: min(70vh, 680px);
+    height: min(62vh, 560px);
     max-height: calc(100vh - 32px);
-    border-radius: 20px;
+    border: 1px solid rgb(232, 218, 215);
+    border-radius: 16px;
     box-sizing: border-box;
-    padding: 20px;
+    padding: 24px;
     position: relative;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 12px 36px rgba(48, 18, 18, 0.22);
 }
 
 .vendor-documents-title{
     color: rgb(151, 0, 0);
-    margin: 0 0 10px;
-    font-weight: 600;
-    font-size: 40px;
+    margin: 0 48px 6px 0;
+    font-weight: 700;
+    font-size: 30px;
 }
 
 .vendor-documents-vendor{
-    color: rgb(61, 61, 61);
+    color: rgb(75, 59, 59);
     margin: 0;
-    font-size: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgb(232, 218, 215);
+    font-size: 18px;
     font-weight: 600;
 }
 
-.vendor-documents-list{
-    background-color: rgb(253, 251, 231);
-    padding: 20px;
+.vendor-documents-list,
+.vendor-food-history-list{
+    background-color: rgb(250, 247, 245);
+    padding: 12px;
     box-sizing: border-box;
     position: relative;
     width: 100%;
     flex: 1;
     min-height: 0;
-    margin-top: 10px;
-    border-radius: 20px;
-    border: 2px solid rgb(134, 0, 0);
+    margin-top: 14px;
+    border-radius: 14px;
+    border: 1px solid rgb(232, 218, 215);
     overflow-y: auto;
+}
+
+.vendor-food-history-list{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.vendor-food-history-entry{
+    background-color: rgb(255, 255, 255);
+    border: 1px solid rgb(232, 218, 215);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.vendor-food-history-entry-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.vendor-food-history-action{
+    border-radius: 999px;
+    color: rgb(255, 255, 255);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+}
+
+.vendor-food-history-action.added{
+    background-color: rgb(31, 164, 99);
+}
+
+.vendor-food-history-action.deleted{
+    background-color: rgb(151, 0, 0);
+}
+
+.vendor-food-history-time{
+    color: rgb(112, 101, 101);
+    font-size: 12px;
+    text-align: right;
+}
+
+.vendor-food-history-name{
+    color: rgb(75, 59, 59);
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.vendor-food-history-detail{
+    color: rgb(105, 94, 94);
+    font-size: 14px;
+    line-height: 1.45;
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.vendor-food-history-empty,
+.vendor-food-history-error{
+    margin: auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.vendor-food-history-empty{
+    color: rgb(112, 101, 101);
+}
+
+.vendor-food-history-error{
+    color: rgb(151, 0, 0);
 }
 
 .document-modal-close{
@@ -1390,40 +1612,59 @@ body.vendor-mode #approvalcontainer {
 }
 
 #core{
-    background-color: rgb(248, 247, 247);
+    background: rgb(255, 255, 255);
     box-sizing: border-box;
-    padding: 1px 12px;
+    padding: 10px 12px;
     width: auto;
-    height: 70px;
-    border-radius: 20px;
-    border: 1px solid rgb(145, 145, 145);
+    min-height: 68px;
+    border-radius: 12px;
+    border: 1px solid rgb(229, 218, 216);
     display: flex;
     align-items: center;
-    background: linear-gradient(to right, rgb(255, 235, 235), rgb(255, 255, 255));
-    
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(54, 25, 25, 0.06);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 #core:hover{
-    border: 3px solid rgb(197, 1, 1);
+    border-color: rgb(133, 0, 0);
+    box-shadow: 0 4px 12px rgba(54, 25, 25, 0.12);
+    transform: translateY(-1px);
 }
 
 #docname{
-    padding-left: 12px ;
     margin: 0;
-    font-size: 19px;
+    color: rgb(59, 59, 59);
+    font-size: 17px;
+    font-weight: 600;
 }
 
 .vendor-documents-dialog .fa-download{
-    background-color: rgb(126, 0, 0);
-    padding: 9px;
-    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    box-sizing: border-box;
+    background-color: rgb(133, 0, 0);
+    padding: 0;
+    border-radius: 9px;
     margin-left: auto;
-    transition: transform 0.2s ease;
+    color: rgb(255, 255, 255);
+    transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .vendor-documents-dialog .fa-file{
-    color: red;
-    font-size: 28px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    box-sizing: border-box;
+    border-radius: 11px;
+    background-color: rgb(255, 240, 240);
+    color: rgb(133, 0, 0);
+    font-size: 20px;
 }
 
 .fa-download:hover{
@@ -1452,14 +1693,4 @@ body.vendor-mode #approvalcontainer {
     background: linear-gradient(to left, red, rgb(255, 93, 93));
     box-shadow: 0px 0px 13px 0px white;
     transform: scale(1.05);
-}
-
-/*Footer the closing remarks*/
-
-footer{
-    background-color: rgb(0, 0, 0);
-    height: 150px;
-    bottom: 0;
-    top: 0;
-    margin-top: 30px;  
 }

@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -37,11 +39,38 @@ class AccountServiceTest {
         org.mockito.Mockito.verify(accounts).save(savedAccount.capture());
         assertEquals("student@example.com", created.email());
         assertEquals("CUSTOMER", created.role());
-        assertEquals("Pending", created.status());
+        assertEquals("Approved", created.status());
         assertEquals("S-123", created.studentNumber());
         assertNotEquals("GoodPass1!", savedAccount.getValue().getPasswordHash());
         assertTrue(
                 passwordEncoder.matches(
                         "GoodPass1!", savedAccount.getValue().getPasswordHash()));
+    }
+
+    @Test
+    void approvesExistingCustomersWithoutChangingTheirProfilesOrPasswords() {
+        UserAccountRepository accounts = mock(UserAccountRepository.class);
+        AccountService service = new AccountService(accounts, new BCryptPasswordEncoder());
+        UserAccount customer =
+                new UserAccount(
+                        "Student Name",
+                        "student@example.com",
+                        "existing-hash",
+                        AccountRole.CUSTOMER,
+                        "S-123",
+                        null,
+                        "Pending",
+                        null);
+        when(accounts.findAllByRoleOrderByCreatedAtDesc(AccountRole.CUSTOMER))
+                .thenReturn(List.of(customer));
+
+        service.approveExistingCustomers();
+
+        assertEquals("Approved", customer.getStatus());
+        assertEquals("Student Name", customer.getName());
+        assertEquals("student@example.com", customer.getEmail());
+        assertEquals("S-123", customer.getStudentNumber());
+        assertEquals("existing-hash", customer.getPasswordHash());
+        verify(accounts).saveAll(List.of(customer));
     }
 }

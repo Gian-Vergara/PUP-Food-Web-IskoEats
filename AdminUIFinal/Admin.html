@@ -10,6 +10,10 @@
             document.documentElement.classList.add("embedded-page");
         }
     </script>
+    <script>
+        // Set to false when the online backend is ready to use.
+        window.ISKOEATS_DEMO_MODE = true;
+    </script>
 
     <!-- CSS Link -->
     <link rel = "stylesheet" href = "Admin.Css">
@@ -54,6 +58,7 @@
     <!-- Statistics, above the student pill-->
 
     <div class = "statscontainer">
+
         <div id = "Cont1"  class = "Cont">
             <img src = "Photos/Time.png" class = "staticon" >
             <div class = "info">
@@ -65,7 +70,7 @@
             <img src = "Photos/Graduate Hat.png" class = "staticon" >
             <div class = "info">
                 <span class = "statnum" id = "s2">0</span>
-                <span class = "statsdes" id = "textapproved">Approved</span>
+                <span class = "statsdes" id = "textcustomers">Customers</span>
             </div>
         </div>
         <div id = "Cont3" class = "Cont">
@@ -77,27 +82,28 @@
         </div>
     </div>
 
-
-    <!-- Choosing between students and vendor pill-->
-     <div>   
-        <div id = "outsideChoice">
-            <div id = "Pick">
-                <div class = "pick" id  = "Choice1">
-                    <span id = "student" class = "options">Customers</span>
-                </div>
-                <div class = "pick" id = "Choice2">
-                    <span class = "Vendors" id = "vendor" class = "options">Vendors</span>
-                    <span class = "Vendors"><i id = "grid" class="fa-regular fa-map" style="color: rgb(3, 3, 3);"></i></span>
-                </div>
+    <!-- Search and choose which account type to manage -->
+    <div id="admin-list-toolbar">
+        <div id="admin-search">
+            <div id="admin-search-container">
+                <button type="button" id="admin-search-button" aria-label="Search customer list">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+                <input id="admin-search-input" type="search" placeholder="Search Customer" aria-label="Search customer list">
+            </div>
+            <div id="admin-search-meta">
+                <p id="admin-list-label">Customer List</p>
+                <p id="admin-search-status" role="status" aria-live="polite"></p>
             </div>
         </div>
-        
-
-        <!--Adding student/customer button-->
-        <span>
-            <button type = "button" id = "Buttonforstudents">+ Add Customer</button>
-        </span>
-     </div>
+        <div id="account-controls">
+            <select id="account-type-select" class="inputbox2" aria-label="Account type">
+                <option value="customers">Customers</option>
+                <option value="vendors">Vendors</option>
+            </select>
+            <button type="button" id="Buttonforstudents">+ Add Customer</button>
+        </div>
+    </div>
 
      <div id = "background">
         <div id = "innereditstudentcontainer">
@@ -166,19 +172,11 @@
                         <span>Home Page</span>
                     </div>
                 </a>
-                
 
-                <a href = "removeusers.html">
-                    <div class = "side-options" id = "removeusers">
-                        <i class="fa-solid fa-gear" style="color: rgb(255, 255, 255);"></i>
-                        <span>Configure Customers</span>
-                    </div>
-                </a>
-
-                <a href="removevendors.html">
-                    <div class = "side-options" id = "removevendors">
-                        <i class="fa-solid fa-gear" style="color: rgb(255, 255, 255);"></i>
-                        <span>Configure Vendors</span>
+                <a href="Map.html">
+                    <div class="side-options" id="map">
+                        <i class="fa-solid fa-map" aria-hidden="true"></i>
+                        <span>Map</span>
                     </div>
                 </a>
 
@@ -233,25 +231,19 @@
                 <div id = "StudentNumber1" class = "text">Student Number</div>
                 <input type = "text" id = "studentid" class = "inputbox">
 
-                
-                    <div class = "text">Account Status</div>
-
-                    <select id="editstatus" name="Status" class = "inputbox2">
-                        <option value="Approved">Approved</option>
-                        <option value="Pending" selected>Pending</option>
-                        <option value="Rejected">Rejected</option>
-                    </select>
-
-                <div id = "selection">
-                    <span><button type = "button" id = "Cancel2" class = "btnselect">Cancel</button></span>
-                    <span><button type = "button" id = "saveeditcustomer" class = "btnselect">Save</button></span>
+                <div id="selection" class="edit-form-actions">
+                    <button type="button" id="saveeditcustomer" class="btnselect">Save</button>
+                    <div class="edit-secondary-actions">
+                        <button type="button" id="Cancel2" class="btnselect">Cancel</button>
+                        <button type="button" id="delete-edit-customer" class="btnselect edit-delete-button"><i class="fa-solid fa-trash-can" aria-hidden="true"></i>Delete User</button>
+                    </div>
                 </div>
         </div>
         </div>
      
 
 
-    <!--Approval Requests Container for students/customers-->
+    <!-- Customer account list -->
 
         <div id = "approvalcontainer">
 
@@ -260,7 +252,7 @@
                     <span>NAME</span>
                     <span id = "EMAIL">EMAIL</span>
                     <span id = "STUDNO">STUDENT NO.</span>
-                    <span id = "STATUS">STATUS</span>
+                    <span id = "DATEADDED">DATE ADDED</span>
                 </div>
 
                 <!-- Inner Container for students/customer -->
@@ -270,28 +262,10 @@
                     <span id = "Emailinfo">johnnysuper@gmail.com</span>
                     <span id = "Idinfo">MN 2024-182-23</span>
 
-                    <span id = "statusinfo">
-                        <span id = "approved">
-                            <span id = "dot"></span>
-                            Approved
-                        </span>
-
-                        <span id = "pending">
-                            <span id = "dot2"></span>
-                            Pending
-                        </span>
-
-                        <span id = "rejected">
-                            <span id = "dot3"></span>
-                            Rejected
-                        </span>
-                            
-
-                    </span>
+                    <span class="customer-date">Date unavailable</span>
                     
-                    <i id = "student-report" class="fa-regular fa-paper-plane student-report" style="color: rgb(0, 0, 0);"></i>
+                    <i id = "student-report" class="fa-regular fa-paper-plane student-report"></i>
                     <button type = "button" id = "edit" class =  "buttoncondition">Edit</button>
-                    <button type = "button" id = "delete" class =  "buttoncondition">Delete</button>
                 </div>
 
                 
@@ -327,44 +301,25 @@
                 <span class = "vendorinfo2 vendor-stall" id = "stallname2" >Unli Pakpak</span>
                 
                 
-                <span id = "vendorstatusselection" class = "vendor-account-status">
-                    <span id = "vendorapproved" class = "stallstatus approved" data-status="Approved">
-                        <span id = "dot" class="approved-dot"></span>
-                        Approved
+                <span id = "vendorverificationstatus" class = "vendor-verification-status">
+                    <span id = "vendorverified" class = "stallstatus approved" data-status="verified">
+                        <span id = "dotverified" class="approved-dot"></span>
+                        Verified
                     </span>
 
-                    <span id = "vendorpending" class = "stallstatus pending" data-status="Pending">
-                        <span id = "pendingdot" class="pending-dot"></span>
-                        pending
-                    </span>
-
-                    <span id = "vendorrejected" class = "stallstatus rejected" data-status="Rejected">
-                        <span id = "dot" class="rejected-dot"></span>
-                        rejected
+                    <span id = "vendornotverified" class = "stallstatus rejected" data-status="notverified">
+                        <span id = "dotnotverified" class="rejected-dot"></span>
+                        Not Verified
                     </span>
                 </span>
-
-                    <span id = "vendorverificationstatus" class = "vendor-verification-status">
-
-                        <span id = "vendorverified" class = "stallstatus approved" data-status="verified">
-                            <span id = "dotverified" class="approved-dot"></span>
-                            Verified
-                        </span>
-
-                        <span id = "vendornotverified" class = "stallstatus rejected" data-status="notverified">
-                            <span id = "dotnotverified" class="rejected-dot"></span>
-                            Not Verified
-                        </span>
-
-                    </span>
                 
 
                     
 
                 <i id = "vendor-report" class="fa-regular fa-paper-plane vendor-report"></i>
+                <button class="buttoncondition vendor-history" type="button" aria-haspopup="dialog" aria-controls="vendor-food-history-modal">History</button>
                 <button class = "buttoncondition" type = "button" id = "documents">Documents</button>
                 <button class = "buttoncondition" type = "button" id = "edit2" >edit</button>
-                <button class = "buttoncondition" type = "button" id = "delete2">delete</button>
             </div>
         </div>
         
@@ -402,13 +357,6 @@
 
             <div class="text">Stall name</div>
                 <input id="addvendorstallname" type="text" class="inputbox">
-
-            <div class="text">Account Status</div>
-            <select id="addvendorstatus" name="Status" class="inputbox2">
-                <option value="Approved">Approved</option>
-                <option value="Pending" selected>Pending</option>
-                <option value="Rejected">Rejected</option>
-            </select>
 
             <div class="text">Verification</div>
             <select id="addvendorverification" name="Verification" class="inputbox2">
@@ -455,25 +403,19 @@
             <div id = "StudentNumber1" class = "text">Stall name</div>
             <input type = "text" id="editvendorstallname" class = "inputbox">
 
-            
-                <div class = "text">Account Status</div>
+            <div class = "text">Verification</div>
 
-                <select id="editvendorstatus" name="Status" class = "inputbox2">
-                    <option value="Approved">Approved</option>
-                    <option value="Pending" selected>Pending</option>
-                    <option value="Rejected">Rejected</option>
-                </select>
+            <select id="editvendorverification" name="Verification" class = "inputbox2">
+                <option value="verified">Verified</option>
+                <option value="notverified">Not Verified</option>
+            </select>
 
-                <div class = "text">Verification</div>
-
-                <select id="editvendorverification" name="Verification" class = "inputbox2">
-                    <option value="verified">Verified</option>
-                    <option value="notverified">Not Verified</option>
-                </select>
-
-            <div id = "selection">
-                <span><button type = "button" id = "Cancel3" class = "btnselect">Cancel</button></span>
-                <span><button type = "button" id = "Save" class = "btnselect">Save</button></span>
+            <div id="selection" class="edit-form-actions">
+                <button type="button" id="Save" class="btnselect">Save</button>
+                <div class="edit-secondary-actions">
+                    <button type="button" id="Cancel3" class="btnselect">Cancel</button>
+                    <button type="button" id="delete-edit-vendor" class="btnselect edit-delete-button"><i class="fa-solid fa-trash-can" aria-hidden="true"></i>Delete User</button>
+                </div>
             </div>
       </div>
      </div>
@@ -487,12 +429,7 @@
         <span id = "innerblock">
             <form id = "Form">
                 <h2 id = "reporttext">SEND REPORT</h2>
-                <select id="topic" name="topic" placeholder="Choose a report">
-                    <option >Missing Documents</option>
-                    <option >No Documents Submited</option>
-                    <option >Submitted Wrong Document</option>
-                </select>
-                <textarea id = "chatbox" name = "message" rows="5" cols="50" placeholder= "Message (Optional)"  style="resize: none;"></textarea>
+                <textarea id = "chatbox" name = "message" rows="5" cols="50" placeholder="Message" style="resize: none;"></textarea>
                 <div class="report-actions">
                     <button type="button" id = "scrap"  class="reportbtn">Scrap</button>
                     <button type="button" id = "send" class="reportbtn">Submit</button>
@@ -501,6 +438,17 @@
         </span>
     </span>
 
+
+    <div id="account-delete-modal" class="account-delete-modal" aria-hidden="true">
+        <section class="account-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="account-delete-title">
+            <h2 id="account-delete-title">Delete account?</h2>
+            <p id="account-delete-message"></p>
+            <div class="account-delete-actions">
+                <button type="button" id="cancel-account-delete">Cancel</button>
+                <button type="button" id="confirm-account-delete">Delete</button>
+            </div>
+        </section>
+    </div>
 
     <!-- Documents modal for the vendor part -->
     <div id="vendor-documents-modal" class="vendor-documents-modal" aria-hidden="true">
@@ -520,14 +468,21 @@
         </section>
     </div>
 
+    <div id="vendor-food-history-modal" class="vendor-food-history-modal" aria-hidden="true">
+        <section class="vendor-food-history-dialog" role="dialog" aria-modal="true" aria-labelledby="vendor-food-history-title">
+            <button type="button" class="document-modal-close" aria-label="Close food history">
+                <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
+            </button>
+            <h2 id="vendor-food-history-title" class="vendor-documents-title">Food History</h2>
+            <p id="vendor-food-history-vendor" class="vendor-documents-vendor"></p>
+            <div class="vendor-food-history-list" id="vendor-food-history-list" role="list" aria-live="polite"></div>
+        </section>
+    </div>
+
 
 </body>
     
-<!--Closing Remarks-->
 
-<footer>
-    <span id = "Footertext">© 2024 IskoEats. All Rights Reserved.</span>
-</footer>
 
 
 </html>

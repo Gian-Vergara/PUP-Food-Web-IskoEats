@@ -1,5 +1,7 @@
 package com.iskoeats.backend.account;
 
+import java.time.Instant;
+
 // Defines the public account fields returned to the frontend, excluding password hashes.
 public record AccountResponse(
         Long id,
@@ -9,7 +11,8 @@ public record AccountResponse(
         String studentNumber,
         String stallName,
         String status,
-        String verification) {
+        String verification,
+        Instant createdAt) {
     // Convert a database account to the safe response shape used by API endpoints.
     public static AccountResponse from(UserAccount account) {
         return new AccountResponse(
@@ -20,6 +23,7 @@ public record AccountResponse(
                 account.getStudentNumber(),
                 account.getStallName(),
                 account.getStatus(),
-                account.getVerification());
+                account.getVerification(),
+                account.getCreatedAt());
     }
 }
