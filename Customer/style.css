@@ -34,6 +34,13 @@ button{font-family:inherit;cursor:pointer;border:0;background:none}
 .reminder h3{color:var(--maroon)}
 .reminder p{color:#666}
 .map-title{font-size:20px;margin-bottom:10px}
+/* MAP CARD: white rounded card on the red blur background (like the design) */
+.map-card{background:#fff;border-radius:22px;padding:14px 0 22px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.map-card .reminder{margin:0 14px 12px;border-left:4px solid var(--maroon);padding-left:10px}
+.map-card .reminder h3{font-size:15px}
+.map-card .reminder p{font-size:13px;line-height:1.25}
+/* maroon title bar that runs edge to edge across the card */
+.map-card .map-title{background:#a3263d;color:#fff;text-align:center;font-size:15px;padding:6px 10px;margin:0 0 14px}
 .map-wrap{position:relative;width:88%;margin:0 auto}
 .map-wrap img{width:100%;display:block}
 /* this is the clickable pin area placed on top of each stall's pin */
@@ -163,8 +170,8 @@ body.bg-red{--bgimg:url(assets/bg_blur_red.jpg)}
 .tab-badge{position:absolute;top:6px;margin-left:4px;background:var(--maroon);color:#fff;font-size:11px;border-radius:10px;min-width:18px;padding:1px 5px}
 
 /* allergen pop-up (centered over a dimmed screen) */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
-.modal-box{background:#fff;border:2px solid var(--maroon);border-radius:16px;width:100%;max-width:440px;overflow:hidden;animation:pop .2s ease}
+.modal{overflow-y:auto;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{position:relative;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;border:2px solid var(--maroon);border-radius:16px;width:100%;max-width:440px;animation:pop .2s ease}
 .modal-box h3{text-align:center;color:var(--maroon);padding:10px;border-bottom:2px solid var(--maroon);font-size:20px}
 .modal-box p{color:var(--maroon);text-align:center;padding:10px 14px;border-bottom:2px solid var(--maroon);font-size:15px;line-height:1.35}
 .modal-box .btn.right{margin:0 14px 14px auto}
@@ -211,6 +218,8 @@ body.bg-red{--bgimg:url(assets/bg_blur_red.jpg)}
   #page-map{max-width:480px;margin:0 auto}
   .map-wrap{width:88%}
 }
+/* keep the card a comfortable phone-like width on every screen */
+#page-map{padding-top:18px}
 @media(max-width:360px){.tab{font-size:14px}.card .pic img.food{height:110px}.info h4{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -241,30 +250,46 @@ body.bg-red{--bgimg:url(assets/bg_blur_red.jpg)}
 .terms-list li{margin-bottom:8px}
 
 /* keeps the footer at the bottom even on short pages */
-body{display:flex;flex-direction:column;min-height:100vh}
+body{display:flex;flex-direction:column;min-height:100vh;padding-bottom:96px}
 .app{width:100%;flex:1}
 
 /* used by the footer padding (already in your :root) */
 :root{--maxw:480px;--g:max(0px,calc((100% - var(--maxw))/2))}
 @media(min-width:760px){:root{--maxw:1040px}}
 
-/* FOOTER */
-.footbar,.footbar *{font-family:Helvetica,Arial,sans-serif!important}
-.footbar{background:#0b0809;color:#d8d4d4;margin-top:30px;padding-bottom:env(safe-area-inset-bottom)}
-html.has-bar .footbar{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-.foot-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:24px max(18px,var(--g)) 18px}
 
-.foot-brand{flex:1 1 280px;max-width:380px;font-size:13px;line-height:1.5}
-.foot-logo{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#fff}
-.foot-logo-img{height:44px;width:auto;border-radius:6px;pointer-events:none}
-.foot-logo b{font-size:17px;display:block}
-.foot-logo small{font-size:9px;font-weight:700;letter-spacing:1.5px;color:#bbb}
-.foot-brand h3{color:#a2293c;font-size:22px;line-height:1.05;margin-top:16px;font-weight:900}
 
-.foot-contact{flex:0 1 240px;font-size:13px}
-.foot-contact h4{font-size:11px;letter-spacing:2px;color:#bbb;margin-bottom:12px}
-.foot-contact a,.foot-contact p{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;text-decoration:none;margin-bottom:12px}
-.foot-contact p{font-size:11px}
-.foot-contact img{width:22px;height:22px;object-fit:contain}
+/* food restrictions pop-up: section titles and the line that separates them */
+.restr-title{color:var(--maroon);font-size:15px;padding:12px 14px 0}
+.restr-title.line{border-top:2px solid var(--maroon);margin-top:2px}
+.restr-list{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:1fr 1fr}
 
-.foot-copy{border-top:1px solid #2a2527;font-size:11px;padding:14px max(18px,var(--g));color:#bbb}
+/* X button in the upper right of a pop-up */
+.modal-x{position:absolute;top:6px;right:8px;width:34px;height:34px;border-radius:50%;font-size:26px;line-height:1;color:var(--maroon);display:grid;place-content:center;z-index:2}
+.modal-x:hover{background:rgba(162,41,60,.12)}
+#reportSend:disabled{opacity:.6}
+
+/* ===== MENU SEARCH + SORT ===== */
+.menu-tools{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.menu-search{flex:1;min-width:0;border:2px solid var(--maroon);border-radius:30px;background:#fff;padding:11px 18px;font:inherit;font-size:16px;color:#333;outline:none;-webkit-user-select:text;user-select:text}
+.menu-search::placeholder{color:#a08a8e}
+.sort-wrap{position:relative;flex:none}
+.sort-btn{width:46px;height:46px;border:2px solid var(--maroon);border-radius:50%;background:#fff;display:grid;place-content:center}
+.sort-btn img{width:22px;height:auto}
+.sort-menu{position:absolute;top:52px;right:0;width:210px;background:#fff;border:2px solid var(--maroon);border-radius:14px;overflow:hidden;z-index:10}
+.sort-menu button{display:block;width:100%;text-align:left;padding:10px 16px;font-size:16px;color:var(--maroon);border-bottom:1px solid var(--maroon)}
+.sort-menu button:last-child{border-bottom:0}
+.sort-menu button.active{background:var(--maroon);color:#fff;font-weight:700}
+
+/* adjustable order date */
+.date-input{border:2px solid var(--maroon);border-radius:10px;padding:4px 8px;font:inherit;font-size:14px;color:#222;background:#fff;max-width:62%;-webkit-user-select:text;user-select:text}
+.date-pick{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+/* DATE row: label and pickers on one line */
+.date-row{align-items:center}
+.date-row>span:first-child{flex:none}
+.date-pick{flex-wrap:nowrap}
+.modal-x{background:transparent}
+
+/* report message character counter */
+.report-count{text-align:right;font-size:12px;color:#777;margin-top:-2px}

@@ -265,3 +265,39 @@ body{display:flex;flex-direction:column;min-height:100vh}
 
 .hint.bad{color:#c0182f;font-weight:700}
 #stallGcashInput.invalid{border-color:#c0182f}
+
+/* maroon filled checkboxes (match the Food Restrictions design) */
+.allergen input{border-radius:6px!important;width:19px!important;height:19px}
+.allergen input:checked{background:#a2293c;border-color:#a2293c!important}
+.allergen input:checked::after{color:#fff;font-size:15px}
+.other-box{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:1fr 1fr;margin-top:2px}
+.opt{font-weight:400;font-size:10px;color:#666}
+
+/* card without an Edit button: extra bottom space */
+.card > .card-body:last-child{padding-bottom:20px}
+
+/* ===== send report popup ===== */
+.PopCont.report-pop{padding:0;border:2px solid var(--maroon);color:var(--maroon)}
+.report-head{position:relative;text-align:center;padding:14px 44px;border-bottom:2px solid var(--maroon)}
+.report-head h2{margin:0;color:var(--maroon)}
+.report-head button{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:28px;font-weight:700;color:var(--maroon)}
+.report-intro{text-align:center;padding:12px 18px;border-bottom:2px solid var(--maroon)}
+.report-body{display:flex;flex-direction:column;gap:6px;padding:14px 18px}
+.report-body label{font-weight:700}
+.PopCont.report-pop select,.PopCont.report-pop textarea{flex:none;width:100%;border:2px solid var(--maroon);border-radius:12px;padding:10px 12px}
+.PopCont.report-pop textarea{min-height:130px}
+.report-actions{display:flex;justify-content:flex-end}
+#reportSend{background:var(--maroon);color:#fff;font-weight:700;padding:10px 22px;border-radius:4px}
+
+/* ===== dashboard: boxes side by side on computer, stacked on mobile ===== */
+.card-head{padding:0 12px 6px;overflow-wrap:anywhere}
+.card-head .card-sub{margin-bottom:0}
+@media(min-width:760px){
+  /* subgrid: all boxes share the stall box's row heights, so the red bands line up */
+  #page-map:not(.hidden){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}
+  #page-map .card{display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;margin-bottom:0}
+  #page-map .card-actions{grid-row:4}
+}
+/* the other tabs stay phone-width; only the dashboard widens */
+@media(min-width:760px){.app:has(#page-map:not(.hidden)){max-width:var(--maxw)}}
+.PopCont input.invalid{border-color:#c0182f!important}

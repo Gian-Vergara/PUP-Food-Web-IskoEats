@@ -44,14 +44,14 @@ a, button, [role="button"] { cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: clamp(1.5rem, 5vw, 2.5rem);
-  padding: 2rem 1.25rem;
+  padding: 2rem 1.25rem 7rem; /* extra bottom space pushes all the elements up a bit */
   background: url("assets/background.jpg") center / cover no-repeat;
 }
 
 /* ===== LOGO (top-left) ===== */
 .logo {
   display: block;
-  width: clamp(3.5rem, 12vw, 5rem);
+  width: clamp(4.5rem, 15vw, 6.5rem); /* made a bit bigger */
 }
 .logo img { display: block; width: 100%; height: auto; border-radius: 6px; }
 
@@ -160,6 +160,124 @@ a, button, [role="button"] { cursor: pointer; }
   font-weight: 400;
   font-size: 0.9rem;
   line-height: 1.3;
+}
+
+/* ===== DESKTOP VIEW: the 3 cards go side by side =====
+   (on mobile this rule does not apply, so the cards stay stacked as before) */
+@media (min-width: 768px) {
+  .features {
+    flex-direction: row;
+    justify-content: center;
+    gap: 1rem;
+  }
+}
+
+/* ===== FOOTER (black) ===== */
+.footer {
+  background: #0a0a0a;
+  color: var(--white);
+  padding: 2.5rem 0 1.25rem; /* no side padding here, the sides are added on the inner parts */
+}
+
+/* holds the brand block and the contact block (mobile: stacked, left-aligned) */
+.footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 67rem;          /* 64rem content + 1.5rem side space on each side */
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* logo + name row */
+.footer__top {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.footer__logo { width: 3.2rem; height: auto; display: block; flex: none; }
+.footer__name {
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+/* small spaced-out tagline under the name */
+.footer__small {
+  margin-top: 0.35rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* description paragraph */
+.footer__about {
+  margin-top: 1.5rem;
+  max-width: 26rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* big red tagline */
+.footer__big {
+  margin-top: 1.75rem;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 6.5vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: #ff4b55;
+}
+
+/* contact section */
+.footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.footer__heading {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+/* one contact row (icon + text) */
+.footer__item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.95rem;
+  color: var(--white);
+  text-decoration: none;
+}
+.footer__icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+/* copyright bar: the grey line goes from the far left to the far right */
+.footer__bottom {
+  margin-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+.footer__copy {
+  max-width: 67rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* desktop footer: brand on the left, contact on the right */
+@media (min-width: 768px) {
+  .footer { padding: 3rem 0 1.5rem; }
+  .footer__inner, .footer__copy { max-width: 68rem; padding-left: 2rem; padding-right: 2rem; }
+  .footer__inner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
 }
 
 /* ===== RESPECT "REDUCE MOTION" SETTING ===== */

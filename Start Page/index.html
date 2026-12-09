@@ -69,6 +69,59 @@
     </ul>
   </main>
 
+  <!-- This is the black footer (brand + description + big tagline + contact + copyright) -->
+  <footer class="footer">
+    <div class="footer__inner">
+
+      <!-- LEFT SIDE: logo + name, small tagline, description, big tagline -->
+      <div class="footer__brand">
+
+        <!-- This is the logo beside the IskoEats name -->
+        <div class="footer__top">
+          <img class="footer__logo" src="assets/logo_footer.png" alt="IskoEats logo">
+          <div>
+            <p class="footer__name">IskoEats</p>
+            <p class="footer__small">SKIP THE LINE &middot; EAT SMART</p>
+          </div>
+        </div>
+
+        <!-- This is the short description -->
+        <p class="footer__about">
+          A pre-order system for the food stalls at the PUP Sta. Mesa Lagoon.
+          Check the daily menu, see what is available, and order before you go.
+        </p>
+
+        <!-- This is the big red tagline -->
+        <p class="footer__big">
+          SKIP THE LINE.<br>EAT SMART.<br>BE ISKO.
+        </p>
+      </div>
+
+      <!-- RIGHT SIDE (desktop) / below the tagline (mobile): contact info -->
+      <div class="footer__contact">
+        <h2 class="footer__heading">Contact Us</h2>
+
+        <!-- Email (plain text only, nothing happens when clicked) -->
+        <p class="footer__item">
+          <img class="footer__icon" src="assets/icon_chat.png" alt="">
+          <span>IskoEatsPH@gmail.com</span>
+        </p>
+
+        <!-- Location -->
+        <p class="footer__item">
+          <img class="footer__icon" src="assets/icon_pin.png" alt="">
+          <span>PUP Sta. Mesa, Manila</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- This is the copyright bar at the very bottom
+         (the grey line spans the whole page width, the text stays lined up with the content) -->
+    <div class="footer__bottom">
+      <p class="footer__copy">&copy; 2026 IskoEats. All rights reserved.</p>
+    </div>
+  </footer>
+
   <!-- CONNECTION: HTML -> JS (loads script.js; it finds elements here by their id, e.g. getStartedBtn) -->
   <script src="script.js"></script>
 </body>

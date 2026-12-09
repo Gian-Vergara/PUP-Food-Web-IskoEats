@@ -4,9 +4,9 @@ const vendors = [
   { id: 13, name: 'Burger Queen', desc: 'Burgers and fries.',                     hours: '7:00 AM – 7:00 PM', isOpen: false, gcash: '09458334132', mapX: 41.6, mapY: 67.6 }
 ];
 const foods = [
-  { id: 1, name: 'Liempo Sisig',   desc: 'Crispy, savory, tangy, sizzling pork belly.', price: 75,  rating: 4.8, stall: 23, stock: 40, image: 'assets/liempo_sisig.jpg',       allergens: [] },
-  { id: 2, name: 'Tofu Sisig',     desc: 'Savory, tangy, creamy sizzling tofu.',        price: 75,  rating: 4.2, stall: 27, stock: 0,  image: 'assets/img_tofu_sisig.jpg',     allergens: ['Soy'] },
-  { id: 3, name: 'Supreme Burger', desc: 'Thick, flame-grilled beef stacked high.',     price: 150, rating: 4.2, stall: 13, stock: 0,  image: 'assets/img_supreme_burger.jpg', allergens: ['Wheat', 'Egg', 'Milk'] }
+  { id: 1, name: 'Liempo Sisig',   desc: 'Crispy, savory, tangy, sizzling pork belly.', price: 75,  rating: 4.8, stall: 23, stock: 40, image: 'assets/liempo_sisig.jpg',       allergens: [], diet: [] },
+  { id: 2, name: 'Tofu Sisig',     desc: 'Savory, tangy, creamy sizzling tofu.',        price: 75,  rating: 4.2, stall: 27, stock: 0,  image: 'assets/img_tofu_sisig.jpg',     allergens: ['Soy'], diet: ['Vegan-friendly'] },
+  { id: 3, name: 'Supreme Burger', desc: 'Thick, flame-grilled beef stacked high.',     price: 150, rating: 4.2, stall: 13, stock: 0,  image: 'assets/img_supreme_burger.jpg', allergens: ['Wheat', 'Egg', 'Milk'], diet: [] }
 ];
 
 function addVendor(v) { vendors.push(v); renderAll(); }
@@ -41,6 +41,9 @@ let paymentStep = false;
 let orderFilter = 'all';
 let proofs = {};
 let currentPage = 'map';
+/* diet on each food = the other restrictions it meets, e.g. diet: ['Halal', 'Vegan-friendly'] */
+let myRestrictions = [];
+try { myRestrictions = JSON.parse(localStorage.getItem('restrictions') || '[]'); } catch (e) {}
 let myAllergens = [];
 try { myAllergens = JSON.parse(localStorage.getItem('allergens') || '[]'); } catch (e) {}
 
@@ -52,7 +55,8 @@ function toast(msg) {
 function saveState() { try { localStorage.setItem('iskoCart', JSON.stringify(cart)); localStorage.setItem('iskoOrders3', JSON.stringify(orders)); } catch (e) {} }
 function setBg() {
   const blurred = currentPage === 'cart' || (currentPage === 'menu' && stallFilter);
-  document.body.className = blurred ? 'bg-normal' : currentPage === 'orders' ? 'bg-red' : '';
+  /* red blur background on the Map and Orders pages */
+  document.body.className = blurred ? 'bg-normal' : (currentPage === 'orders' || currentPage === 'map') ? 'bg-red' : '';
 }
 
 const orders = [];
@@ -94,6 +98,7 @@ function closePopups() {
   $('burgerIcon').classList.remove('hidden');
   $('burgerX').classList.add('hidden');
   $('orderFilterMenu').classList.add('hidden');
+  $('sortMenu').classList.add('hidden');
 }
 $('burgerBtn').onclick = e => {
   e.stopPropagation();
@@ -119,17 +124,22 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePopup
 $('allergenModal').addEventListener('click', e => { if (e.target === $('allergenModal')) $('allergenModal').classList.add('hidden'); });
 
 const allergenNames = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Wheat', 'Soy', 'Fish', 'Shellfish', 'Honey', 'Mushroom', 'Corn', 'Coconut', 'Chocolate'];
+const restrictionNames = ['Halal', 'Vegan-friendly'];
 $('menuAllergens').onclick = () => {
   $('allergenList').innerHTML = allergenNames.map(a =>
     `<label><input type="checkbox" value="${a}" ${myAllergens.includes(a) ? 'checked' : ''}> ${a}</label>`).join('');
+  $('restrictionList').innerHTML = restrictionNames.map(a =>
+    `<label><input type="checkbox" value="${a}" ${myRestrictions.includes(a) ? 'checked' : ''}> ${a}</label>`).join('');
   $('allergenModal').classList.remove('hidden');
   closePopups();
 };
+$('allergenClose').onclick = () => $('allergenModal').classList.add('hidden');
 $('allergenSave').onclick = () => {
   myAllergens = [...document.querySelectorAll('#allergenList input:checked')].map(i => i.value);
-  try { localStorage.setItem('allergens', JSON.stringify(myAllergens)); } catch (e) {}
+  myRestrictions = [...document.querySelectorAll('#restrictionList input:checked')].map(i => i.value);
+  try { localStorage.setItem('allergens', JSON.stringify(myAllergens)); localStorage.setItem('restrictions', JSON.stringify(myRestrictions)); } catch (e) {}
   $('allergenModal').classList.add('hidden');
-  toast(myAllergens.length ? 'Allergens saved' : 'Saved: no allergies');
+  toast(myAllergens.length || myRestrictions.length ? 'Food restrictions saved' : 'Saved: nothing to avoid');
   renderMenu();
 };
 
@@ -169,26 +179,47 @@ function renderMap() {
 }
 
 /* ===== SEND REPORT (to admin) ===== */
-const REPORT_API = '';   /* put your server URL here; it receives {name, type, message}. Empty = opens Gmail to the admin */
+/* Reports are posted in the background (no redirect) to the admin inbox through FormSubmit.
+   First time only: FormSubmit emails ADMIN_EMAIL an activation link, the admin must click it once.
+   To use your own server instead, set REPORT_API to its URL; it receives {name, type, message} as JSON. */
 const ADMIN_EMAIL = 'IskoEatsPH@gmail.com';
-function openReport() { $('reportMsg').value = ''; $('reportModal').classList.remove('hidden'); closePopups(); }
+const REPORT_API = 'https://formsubmit.co/ajax/' + ADMIN_EMAIL;
+/* this is the 4000 character limit of the report message, with a live counter */
+const MAX_REPORT_CHARS = 4000;
+function updateReportCount() { $('reportCount').textContent = $('reportMsg').value.length + ' / ' + MAX_REPORT_CHARS; }
+$('reportMsg').addEventListener('input', () => {
+  if ($('reportMsg').value.length > MAX_REPORT_CHARS) $('reportMsg').value = $('reportMsg').value.slice(0, MAX_REPORT_CHARS);   /* also cuts pasted text */
+  updateReportCount();
+});
+function openReport() { $('reportMsg').value = ''; updateReportCount(); $('reportModal').classList.remove('hidden'); closePopups(); }
 $('menuReport').onclick = openReport;
 $('reportModal').addEventListener('click', e => { if (e.target === $('reportModal')) $('reportModal').classList.add('hidden'); });
+$('reportClose').onclick = () => $('reportModal').classList.add('hidden');
 $('reportSend').onclick = () => {
   const msg = $('reportMsg').value.trim(), type = $('reportType').value;
   if (!msg) { toast('Please write your report first'); return; }
-  const payload = { name: customerName, type, message: msg };
-  if (REPORT_API) {
-    fetch(REPORT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(r => { if (!r.ok) throw 0; toast('Report sent to the admin'); })
-      .catch(() => toast('Could not send. Please try again.'));
-  } else {
-    const body = encodeURIComponent('From: ' + customerName + '\nType: ' + type + '\n\n' + msg);
-    window.open('https://mail.google.com/mail/u/0/?fs=1&to=' + ADMIN_EMAIL + '&su=' + encodeURIComponent('IskoEats Report: ' + type) + '&body=' + body + '&tf=cm', '_blank');
-    toast('Report ready to send to the admin');
-  }
-  $('reportModal').classList.add('hidden');
+  const btn = $('reportSend');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  fetch(REPORT_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ name: customerName, type, message: msg, _subject: 'IskoEats Report: ' + type, _captcha: 'false', _template: 'table' })
+  })
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(() => { $('reportModal').classList.add('hidden'); toast('Report sent to the admin'); })
+    .catch(() => toast('Could not send the report. Please try again.'))
+    .finally(() => { btn.disabled = false; btn.textContent = 'Send'; });
 };
+
+/* search + sort (by price) */
+$('menuSearch').oninput = renderMenu;
+$('sortBtn').onclick = e => { e.stopPropagation(); $('sortMenu').classList.toggle('hidden'); };
+$('sortMenu').querySelectorAll('button').forEach(btn => btn.onclick = () => {
+  sortMode = btn.dataset.s;
+  $('sortMenu').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === btn));
+  $('sortMenu').classList.add('hidden');
+  renderMenu();
+});
 
 function renderMenu() {
   const b = $('stallBanner'), v = vendor(stallFilter);
@@ -198,8 +229,12 @@ function renderMenu() {
     <h2>${v.name.toUpperCase()}</h2><p>${v.desc}<br>Open: ${v.hours}</p>`;
 
   let list = foods.filter(f => !stallFilter || f.stall === stallFilter);
+  const q = $('menuSearch').value.trim().toLowerCase();
+  if (q) list = list.filter(f => (f.name + ' ' + f.desc + ' ' + ((vendor(f.stall) || {}).name || '')).toLowerCase().includes(q));
 
-  list.sort((a, c) => sortMode === 'asc' ? a.price - c.price : c.price - a.price);
+  /* 'avail' = foods you can order now come first (then the unavailable ones), cheapest first inside each group */
+  list.sort((a, c) => sortMode === 'avail' ? (Number(!!canOrder(c)) - Number(!!canOrder(a))) || (a.price - c.price)
+    : sortMode === 'asc' ? a.price - c.price : c.price - a.price);
 
   $('foodList').innerHTML = list.length ? list.map(foodCard).join('') : '<div class="empty">No food found.</div>';
   setBg();
@@ -208,6 +243,7 @@ function foodCard(f) {
   const v = vendor(f.stall) || { name: '', isOpen: false };
   const ok = canOrder(f);
   const bad = f.allergens.filter(a => myAllergens.includes(a));
+  const unmet = myRestrictions.filter(r => !(f.diet || []).includes(r));
   return `<div class="card ${ok ? '' : 'unavailable'}">
     <div class="pic"><img class="food" src="${f.image}" alt="">
       </div>
@@ -217,7 +253,7 @@ function foodCard(f) {
         <span class="badge ${f.stock > 0 ? 'left' : 'out'}">${f.stock} Left</span></span></div>
       <p class="desc">${f.desc}</p>
       <p class="stall">Stall: ${f.stall} | ${v.name}</p>
-      ${bad.length ? `<div class="caution"><img src="assets/icon_warning.png" alt=""><span>Contains ${bad.join(', ')}</span></div>` : ''}
+      ${bad.length || unmet.length ? `<div class="caution"><img src="assets/icon_warning.png" alt=""><span>${[bad.length ? 'Contains ' + bad.join(', ') : '', unmet.length ? 'Not ' + unmet.join(', ') : ''].filter(Boolean).join(' · ')}</span></div>` : ''}
       <div class="bottom-row"><span class="price">${peso(f.price)}</span>
         ${cart[f.id] ? `<span class="incart">In cart: ${cart[f.id]}</span>` : ''}
         <!-- ICON_ADDTOCART button: disabled when sold out, closed, or the cart already holds all the stock -->
@@ -261,13 +297,50 @@ function renderCart() {
   if (!ids.length) { $('cartArea').innerHTML = '<div class="empty">Your cart is empty.<br><button class="btn" onclick="stallFilter=null;showPage(\'menu\')">Browse the menu</button></div>'; return; }
   paymentStep ? renderPayment(ids) : renderSummary(ids);
 }
+/* the DATE of the order can be changed (e.g. order for tomorrow); past dates are not allowed.
+   Pick-up times are only from 8:00 AM to 7:00 PM, every 30 minutes. */
+const p2 = n => String(n).padStart(2, '0');
+function dateStr(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+const TIME_SLOTS = (() => { const a = []; for (let h = 8; h <= 19; h++) { a.push(p2(h) + ':00'); if (h < 19) a.push(p2(h) + ':30'); } return a; })();
+function slotsFor(day) {
+  const now = new Date();
+  if (day !== dateStr(now)) return TIME_SLOTS;
+  const cur = p2(now.getHours()) + ':' + p2(now.getMinutes());
+  return TIME_SLOTS.filter(t => t >= cur);
+}
+function fmtSlot(t) { const h = +t.slice(0, 2); return (h % 12 || 12) + ':' + t.slice(3) + ' ' + (h < 12 ? 'AM' : 'PM'); }
+function fmtDate(v) {
+  return new Date(v).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+/* makes sure orderDate / orderTime are valid (not in the past, inside 8 AM - 7 PM) */
+function fixOrderDate() {
+  const now = new Date(); let day = window.orderDate;
+  if (!day || day < dateStr(now)) day = dateStr(now);
+  if (!slotsFor(day).length) { const t = new Date(now); t.setDate(t.getDate() + 1); day = dateStr(t); }  /* stalls closed for today: use tomorrow */
+  window.orderDate = day;
+  const slots = slotsFor(day);
+  if (!slots.includes(window.orderTime)) window.orderTime = slots[0];
+}
+function timeOptionsHtml() {
+  return slotsFor(window.orderDate).map(t => `<option value="${t}" ${t === window.orderTime ? 'selected' : ''}>${fmtSlot(t)}</option>`).join('');
+}
+function setOrderDate(v) {
+  const before = v;
+  window.orderDate = v;
+  fixOrderDate();
+  if (window.orderDate !== before) toast('Pick a date from today onwards. Pick-up is 8:00 AM to 7:00 PM.');
+  $('orderDate').value = window.orderDate;
+  $('orderTime').innerHTML = timeOptionsHtml();
+}
+function setOrderTime(v) { window.orderTime = v; }
 function renderSummary(ids) {
   const now = new Date();
   window.orderNo = makeOrderNo(now);
-  const date = now.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  fixOrderDate();
+  const minDate = dateStr(now);
   $('cartArea').innerHTML = `<div class="paper"><h2>Order Summary</h2><p class="sub">ISKOEATS PRE-ORDER</p><hr>
     <div class="row"><span>ORDER NO.</span><span>${window.orderNo}</span></div>
-    <div class="row"><span>DATE</span><span>${date}</span></div>
+    <div class="row date-row"><span>DATE</span><span class="date-pick"><input type="date" id="orderDate" class="date-input" value="${window.orderDate}" min="${minDate}" onchange="setOrderDate(this.value)"><select id="orderTime" class="date-input" onchange="setOrderTime(this.value)">${timeOptionsHtml()}</select></span></div>
     <div class="row"><span>CUSTOMER NAME</span><span>${customerName}</span></div><hr>
     <table class="t"><tr><th>ITEMS</th><th>STALL</th><th class="c">QUANTITY</th><th class="r">AMOUNT</th></tr>
     ${ids.map(id => { const f = food(id);
@@ -303,7 +376,7 @@ function renderPayment(ids) {
     <table class="t"><tr><th>STALL</th><th>GCASH NUMBER</th><th class="r">AMOUNT</th></tr>
     ${stalls.map(s => `<tr><td>${s} ${vendor(s).name}</td><td>${vendor(s).gcash}</td><td class="r">${peso(byStall[s])}</td></tr>`).join('')}</table><hr>
     <div class="row total"><span>TOTAL PRICE</span><span>${peso(cartTotal())}</span></div><hr>
-    <b>UPLOAD SCREENSHOT</b><p style="font-size:13px">Send each amount to the number above, then attach your proof of payment.</p>
+    <b>UPLOAD SCREENSHOT</b><p style="font-size:13px">Send each amount to the number above, then attach your proof of payment (max 3 MB).</p>
     ${stalls.map(s => `<div class="upload-row"><div><b>${s} ${vendor(s).name}</b><br>${proofs[s] ? `<img class="thumb" src="${proofs[s].url}" alt="">${proofs[s].name.slice(0, 18)}` : 'Required'}</div>
       <!-- this is the ICON_UPLOAD button (a hidden file input sits on top of it) -->
       <label class="upload-btn ${proofs[s] ? 'done' : ''}"><img src="assets/icon_upload.png" alt="">
@@ -317,9 +390,11 @@ function renderPayment(ids) {
 function openTerms() { $('termsModal').classList.remove('hidden'); }
 $('termsClose').onclick = () => $('termsModal').classList.add('hidden');
 $('termsModal').addEventListener('click', e => { if (e.target === $('termsModal')) $('termsModal').classList.add('hidden'); });
+const MAX_UPLOAD_MB = 3;   /* biggest screenshot size allowed (change this number to change the limit) */
 function setProof(stall, input) {
   const file = input.files[0];
-  if (file && file.size > 8 * 1024 * 1024) { toast('Picture is too big (max 8 MB)'); return; }
+  /* this is the upload size limit: anything over 3 MB is rejected */
+  if (file && file.size > MAX_UPLOAD_MB * 1024 * 1024) { input.value = ''; toast('Picture is too big (max ' + MAX_UPLOAD_MB + ' MB)'); return; }
   if (file) proofs[stall] = { name: file.name, url: URL.createObjectURL(file) };
   renderPayment(Object.keys(cart).map(Number));
 }
@@ -331,8 +406,8 @@ function completeOrder() {
   if (!validateCart()) { paymentStep = false; renderCart(); return; }
   const items = Object.keys(cart).map(id => ({ foodId: +id, qty: cart[id] }));
   items.forEach(i => { food(i.foodId).stock -= i.qty; });
-  orders.unshift({ no: window.orderNo, date: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }), status: 0, items });
-  cart = {}; window.orderNo = null; paymentStep = false;
+  orders.unshift({ no: window.orderNo, date: fmtDate(window.orderDate ? window.orderDate + 'T' + window.orderTime : new Date()), status: 0, items });
+  cart = {}; window.orderNo = null; window.orderDate = null; window.orderTime = null; paymentStep = false;
   saveState(); toast('Order placed! The stall will verify your payment.');
   showPage('orders');
 }

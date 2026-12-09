@@ -170,7 +170,7 @@ function renderInfo() {
 }
 $('editStallBtn').onclick = () => {
   $('stallGcashInput').value = stall.gcash; $('stallGcashHint').classList.remove('bad'); $('stallGcashInput').classList.remove('invalid');
-  $('stallNameInput').value = stall.name; $('stallDescInput').value = stall.desc; {
+  $('stallNameInput').value = stall.name; $('stallNumInput').value = stall.number; $('stallNumInput').classList.remove('invalid'); $('stallDescInput').value = stall.desc; {
     const [o, c] = stall.hours.split(/\s*[-\u2013]\s*/);
     $('hoursOpen').value = TIMES.includes(o) ? o : '7:00 AM';
     $('hoursClose').value = TIMES.includes(c) ? c : '7:00 PM';
@@ -188,8 +188,13 @@ $('saveStallBtn').onclick = () => {
   if (!gcOk) { $('stallGcashHint').classList.add('bad'); return toast(gc ? 'GCash number must be 11 digits starting with 09' : 'GCash number is required'); }
   const nm = cleanText($('stallNameInput').value).slice(0, 30).trim();
   if (!nm) return toast('Stall name is required');
-  stall.gcash = gc; stall.name = nm; stall.desc = cleanText($('stallDescInput').value).slice(0, 39).trim(); stall.hours = $('hoursOpen').value + ' - ' + $('hoursClose').value;
-  const ch = [['name', 'Name'], ['desc', 'Description'], ['gcash', 'GCash number'], ['hours', 'Opening hours']].filter(([k]) => before[k] !== stall[k]).map(([k, l]) => `${l}: "${before[k]}" → "${stall[k]}"`);
+  const num = $('stallNumInput').value.trim();
+  const numOk = /^\d{1,2}$/.test(num) && +num >= 1 && +num <= 31;
+  $('stallNumInput').classList.toggle('invalid', !numOk);
+  if (!numOk) return toast(num ? 'Stall number must be from 1 to 31' : 'Stall number is required');
+  if (!$('hoursOpen').value || !$('hoursClose').value) return toast('Opening hours are required');
+  stall.number = +num; stall.gcash = gc; stall.name = nm; stall.desc = cleanText($('stallDescInput').value).slice(0, 39).trim(); stall.hours = $('hoursOpen').value + ' - ' + $('hoursClose').value;
+  const ch = [['name', 'Name'], ['number', 'Stall number'], ['desc', 'Description'], ['gcash', 'GCash number'], ['hours', 'Opening hours']].filter(([k]) => before[k] !== stall[k]).map(([k, l]) => `${l}: "${before[k]}" → "${stall[k]}"`);
   if (ch.length) logChange('Updated', 'Stall information', ch.join('; '));
   renderInfo(); $('stallModal').classList.add('hidden');
 };
@@ -199,9 +204,9 @@ function renderDocSlots() {
       <label class="dropzone" for="docFile${i}">
         ${d.file ? `<img class="thumb-preview" src="${d.file}" alt="">` : `<div>
           <img src="assets/icon_upload_clean.png" class="up-icon" alt="">
-          <small>Upload Document<br>Click to upload or drag and drop<br>JPG, JPEG, PNG, WEBP (MAX. 10 MB)</small></div>`}
+          <small>Upload Document<br>Click to upload or drag and drop<br>JPG, JPEG, PNG, WEBP (MAX. 2.5 MB)</small></div>`}
       </label>
-      <input type="file" id="docFile${i}" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="pickDoc(${i}, this.files[0])">
+      <input type="file" id="docFile${i}" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="pickDoc(${i}, this.files[0]); this.value=''">
       <span>${esc(d.name)}</span>
     </div>`).join('');
   document.querySelectorAll('.doc-slot .dropzone').forEach((z, i) => {
@@ -213,7 +218,7 @@ function renderDocSlots() {
 function pickDoc(i, file) {
   if (!file) return;
   if (!/^image\/(jpe?g|png|webp)$/.test(file.type)) return toast('Use JPG, JPEG, PNG or WEBP');
-  if (file.size > 10 * 1024 * 1024) return toast('Max file size is 10 MB');
+  if (file.size > 2.5 * 1024 * 1024) return toast('Max file size is 2.5 MB');
   const r = new FileReader();
   r.onload = () => { draftDocs[i].file = r.result; renderDocSlots(); };
   r.readAsDataURL(file);
@@ -276,6 +281,8 @@ function openFoodModal(f) {
   const al = f ? [...f.allergens] : [];
   if (f && !al.length) al.__none = true;
   renderAllergens(al);
+  $('foodHalal').checked = !!(f && f.halal);
+  $('foodVegan').checked = !!(f && f.vegan);
   $('allergenErr').classList.add('hidden'); $('foodErr').classList.add('hidden');
   ['foodName','foodDesc','foodPrice','foodStock','dropzone','allergenBox'].forEach(i => $(i).classList.remove('invalid'));
   updateCount(); refreshLimits();
@@ -317,7 +324,7 @@ function setThumb(src) {
 function loadFile(file) {
   if (!file) return;
   if (!/^image\/(jpe?g|png|webp)$/.test(file.type)) return toast('Use JPG, JPEG, PNG or WEBP');
-  if (file.size > 10 * 1024 * 1024) return toast('Max file size is 10 MB');
+  if (file.size > 2.5 * 1024 * 1024) return toast('Max file size is 2.5 MB');
   const r = new FileReader();
   r.onload = () => { pendingImage = r.result; setThumb(pendingImage); $('dropzone').classList.remove('invalid'); };
   r.readAsDataURL(file);
@@ -346,19 +353,21 @@ $('saveFoodBtn').onclick = () => {
   const allOk = checks.every(c => c[1]) && imgOk && alOk;
   $('foodErr').classList.toggle('hidden', allOk);
   if (!allOk) return;
-  const data = { name, desc: $('foodDesc').value, price: Number($('foodPrice').value) || 0, stock: Number($('foodStock').value) || 0, image: pendingImage, allergens: al.list };
+  const data = { name, desc: $('foodDesc').value, price: Number($('foodPrice').value) || 0, stock: Number($('foodStock').value) || 0, image: pendingImage, allergens: al.list, halal: $('foodHalal').checked, vegan: $('foodVegan').checked };
   const id = Number($('foodId').value);
   if (id) {
     const f = foods.find(x => x.id === id);
     const L = { name: 'Name', desc: 'Description', price: 'Price', stock: 'Stock' };
     const ch = Object.keys(L).filter(k => f[k] !== data[k]).map(k => `${L[k]}: ${f[k]} → ${data[k]}`);
     if (f.allergens.join(',') !== data.allergens.join(',')) ch.push(`Allergens: ${f.allergens.join(', ') || 'None'} → ${data.allergens.join(', ') || 'None'}`);
+    if (!!f.halal !== data.halal) ch.push(`Halal: ${f.halal ? 'Yes' : 'No'} → ${data.halal ? 'Yes' : 'No'}`);
+    if (!!f.vegan !== data.vegan) ch.push(`Vegan-friendly: ${f.vegan ? 'Yes' : 'No'} → ${data.vegan ? 'Yes' : 'No'}`);
     if (f.image !== data.image) ch.push('Thumbnail changed');
     Object.assign(f, data);
     if (ch.length) logChange('Updated', data.name, ch.join('; '));
   } else {
     foods.push({ id: Date.now(), stall: MY_STALL, on: data.stock > 0, ...data });
-    logChange('Added', data.name, `₱${data.price}, stock ${data.stock}, allergens: ${data.allergens.join(', ') || 'None'}`);
+    logChange('Added', data.name, `₱${data.price}, stock ${data.stock}, allergens: ${data.allergens.join(', ') || 'None'}, halal: ${data.halal ? 'Yes' : 'No'}, vegan-friendly: ${data.vegan ? 'Yes' : 'No'}`);
   }
   renderMenu(); $('foodModal').classList.add('hidden');
 };
@@ -447,3 +456,36 @@ setBg();
 renderInfo();
 renderMenu();
 renderOrders();
+
+/* ===== Send a Report (to admin) ===== */
+/* ADMIN CODE HOOKS IN HERE: replace the body of this function with the call to
+   the admin backend. It should throw an error if sending fails.
+   For now, reports are kept in this browser under 'iskoeats_admin_inbox'. */
+async function sendReportToAdmin(report) {
+  const inbox = JSON.parse(localStorage.getItem('iskoeats_admin_inbox') || '[]');
+  inbox.unshift(report);
+  localStorage.setItem('iskoeats_admin_inbox', JSON.stringify(inbox));
+}
+const updateReportCount = () => { $('reportCount').textContent = $('reportMsg').value.length + '/4000'; };
+$('menuReport').onclick = () => { closePopups(); $('reportModal').classList.remove('hidden'); };
+$('reportClose').onclick = () => $('reportModal').classList.add('hidden');
+$('reportMsg').oninput = updateReportCount;
+$('reportSend').onclick = async () => {
+  const message = $('reportMsg').value.trim().slice(0, 4000);
+  if (!message) return toast('Please write your message first.');
+  $('reportSend').disabled = true;
+  try {
+    await sendReportToAdmin({
+      type: $('reportType').value, message,
+      from: vendorFullName(), stallName: stall.name, stallNumber: stall.number,
+      sentAt: new Date().toISOString()
+    });
+    $('reportMsg').value = '';
+    updateReportCount();
+    $('reportModal').classList.add('hidden');
+    toast('Report sent to admin.');
+  } catch (e) {
+    toast('Could not send the report. Please try again.');
+  }
+  $('reportSend').disabled = false;
+};
